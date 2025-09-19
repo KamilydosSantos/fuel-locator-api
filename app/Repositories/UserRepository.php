@@ -19,4 +19,9 @@ class UserRepository implements UserInterface
             'role_id' => $data['role_id']
         ]);
     }
+
+    public function findById(int $id): ?User
+    {
+        return User::find($id);
+    }
 }
