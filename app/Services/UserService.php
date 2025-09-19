@@ -4,6 +4,8 @@ namespace App\Services;
 
 use App\Interfaces\UserInterface;
 use App\Models\User;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 
@@ -24,5 +26,23 @@ class UserService
         }
 
         return $this->userRepository->create($data);
+    }
+
+    public function authenticate(array $credentials): array
+    {
+        if (!Auth::attempt($credentials)) {
+            throw ValidationException::withMessages([
+                'email' => ['Credenciais inválidas.'],
+            ]);
+        }
+        
+        $user = Auth::user();
+
+        $token = $user->createToken('auth-token')->plainTextToken;
+
+        return [
+            'user' => $user,
+            'token' => $token
+        ];
     }
 }
