@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Services\UserService;
 use Illuminate\Http\Request;
+use App\Http\Requests\RegisterUserRequest;
 use App\Http\Requests\LoginUserRequest;
 
 class AuthController extends Controller
@@ -15,19 +16,15 @@ class AuthController extends Controller
         $this->userService = $userService;
     }
 
-    public function register(Request $request)
+    public function register(RegisterUserRequest $request)
     {
-        try {
-            $user = $this->userService->registerUser($request->all());
-            $token = $user->createToken('auth-token')->plainTextToken;
+        $user = $this->userService->registerUser($request->all());
+        $token = $user->createToken('auth-token')->plainTextToken;
 
-            return response()->json([
-                'message' => 'Usuário registrado com sucesso!',
-                'token' => $token,
-            ]);
-        } catch (\Exception $e) {
-            return response()->json(['message' => 'Erro ao registrar usuário: ' . $e->getMessage()], 400);
-        }
+        return response()->json([
+            'message' => 'Usuário registrado com sucesso!',
+            'token' => $token,
+        ]);
     }
 
     public function login(LoginUserRequest $request)
