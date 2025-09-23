@@ -44,4 +44,25 @@ class AuthTest extends TestCase
             'role_id' => 2,
         ]);
     }
+
+    public function test_user_cannot_register_with_a_duplicate_email(): void
+    {
+        User::factory()->create([
+            'email' => 'emailDuplicado@gmail.com',
+        ]);
+
+        $userData = [
+            'name' => 'Teste email duplicado',
+            'email' => 'emailDuplicado@gmail.com',
+            'password' => 'Duuplicado123',
+            'password_confirmation' => 'Duuplicado123',
+            'phone' => '9998556789',
+            'cpf' => '044.729.730-45',
+        ];
+
+        $response = $this->postJson('api/register', $userData);
+
+        $response->assertStatus(422)
+                ->assertJsonValidationErrors(['email']);
+    }
 }
