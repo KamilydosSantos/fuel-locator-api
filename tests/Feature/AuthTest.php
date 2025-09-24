@@ -141,5 +141,21 @@ class AuthTest extends TestCase
                 ->assertJsonValidationErrors(['password']);
     }
 
-    
+    public function test_user_cannot_register_without_name(): void
+    {
+        $password = $this->faker->password(8);
+
+        $userData= [
+            'email' => $this->faker->unique()->safeEmail,
+            'password' => $password,
+            'password_confirmation' => $password,
+            'phone' => '9998765432',
+            'cpf' => '123.456.789-90',
+        ];
+
+        $response = $this->postJson('api/register', $userData);
+
+        $response->assertStatus(422)
+                ->assertJsonValidationErrors(['name']);
+    }
 }
