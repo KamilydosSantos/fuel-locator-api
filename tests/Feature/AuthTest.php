@@ -158,4 +158,21 @@ class AuthTest extends TestCase
         $response->assertStatus(422)
                 ->assertJsonValidationErrors(['name']);
     }
+
+    public function test_user_cannot_register_with_mismatched_password(): void
+    {
+        $userData = [
+            'name' => $this->faker->name,
+            'email' => $this->faker->unique()->safeEmail,
+            'password' => $this->faker->password(8),
+            'password_confirmation' => $this->faker->password(8),
+            'phone' => '999843367',
+            'cpf' => '022.765.890-50',
+        ];
+
+        $response = $this->postJson('api/register', $userData);
+
+        $response->assertStatus(422)
+                ->assertJsonValidationErrors(['password']);
+    }
 }
