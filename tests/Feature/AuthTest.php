@@ -76,7 +76,7 @@ class AuthTest extends TestCase
 
         $userData = [
             'name' => $this->faker->name,
-            'email' => 'email_invalido.com',
+            'email' => 'invalid_email.com',
             'password' => $password,
             'password_confirmation' => $password,
             'phone' => '9998765432',
