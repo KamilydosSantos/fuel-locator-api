@@ -65,4 +65,21 @@ class AuthTest extends TestCase
         $response->assertStatus(422)
                 ->assertJsonValidationErrors(['email']);
     }
+
+    public function test_user_cannot_register_with_invalid_email(): void
+    {
+        $userData = [
+            'name' => 'Teste email inválido',
+            'email' => 'emailInvalido.com',
+            'password' => 'invalido123',
+            'password_confirmation' => 'invalido123',
+            'phone' => '9998765432',
+            'cpf' => '123.456.789-90',
+        ];
+
+        $response = $this->postJson('api/register', $userData);
+
+        $response->assertStatus(422)
+                ->assertJsonValidationErrors(['email']);
+    }
 }
