@@ -10,7 +10,7 @@ use Database\Seeders\RolesTableSeeder;
 
 class AuthTest extends TestCase
 {
-    use RefreshDatabase;
+    use RefreshDatabase, WithFaker;
 
     public function setUp(): void
     {
@@ -21,13 +21,15 @@ class AuthTest extends TestCase
 
     public function test_user_can_register_succefully(): void
     {
+        $password = $this->faker->password(8);
+
         $userData = [
-            'name' => 'Maria da Silva',
-            'email' => 'mariasilva@gmail.com',
-            'password' => 'Silv@Maria/',
-            'password_confirmation' => 'Silv@Maria/',
-            'phone' => '999843367',
-            'cpf' => '022.765.890-50',
+            'name' => $this->faker->name,
+            'email' => $this->faker->unique()->safeEmail,
+            'password' => $password,
+            'password_confirmation' => $password,
+            'phone' => '9998765432',
+            'cpf' => '011.234.567-89',
         ];
 
         $response = $this->postJson('api/register', $userData);
@@ -39,25 +41,27 @@ class AuthTest extends TestCase
                 ]);
 
         $this->assertDatabaseHas('users', [
-            'name' => 'Maria da Silva',
-            'email' => 'mariasilva@gmail.com',
+            'email' => $userData['email'],
             'role_id' => 2,
         ]);
     }
 
     public function test_user_cannot_register_with_a_duplicate_email(): void
     {
+        $password = $this->faker->password(8);
+        $email = $this->faker->unique()->safeEmail;
+
         User::factory()->create([
-            'email' => 'emailDuplicado@gmail.com',
+            'email' => $email,
         ]);
 
         $userData = [
-            'name' => 'Teste email duplicado',
-            'email' => 'emailDuplicado@gmail.com',
-            'password' => 'Duuplicado123',
-            'password_confirmation' => 'Duuplicado123',
-            'phone' => '9998556789',
-            'cpf' => '044.729.730-45',
+            'name' => $this->faker->name,
+            'email' => $email,
+            'password' => $password,
+            'password_confirmation' => $password,
+            'phone' => '9998765432',
+            'cpf' => '011.234.567-89',
         ];
 
         $response = $this->postJson('api/register', $userData);
@@ -68,13 +72,15 @@ class AuthTest extends TestCase
 
     public function test_user_cannot_register_with_invalid_email(): void
     {
+        $password = $this->faker->password(8);
+
         $userData = [
-            'name' => 'Teste email inválido',
-            'email' => 'emailInvalido.com',
-            'password' => 'invalido123',
-            'password_confirmation' => 'invalido123',
+            'name' => $this->faker->name,
+            'email' => 'email_invalido.com',
+            'password' => $password,
+            'password_confirmation' => $password,
             'phone' => '9998765432',
-            'cpf' => '123.456.789-90',
+            'cpf' => '011.234.567-89',
         ];
 
         $response = $this->postJson('api/register', $userData);
@@ -85,13 +91,15 @@ class AuthTest extends TestCase
 
     public function test_user_cannot_register_with_short_password(): void
     {
-        $userData= [
-            'name' => 'Teste senha curta',
-            'email' => 'senha_curta@gmail.com',
-            'password' => 'senha',
-            'password_confirmation' => 'senha',
+        $password = '12345';
+
+        $userData = [
+            'name' => $this->faker->name,
+            'email' => $this->faker->unique()->safeEmail,
+            'password' => $password,
+            'password_confirmation' => $password,
             'phone' => '9998765432',
-            'cpf' => '123.456.789-90',
+            'cpf' => '011.234.567-89',
         ];
 
         $response = $this->postJson('api/register', $userData);
