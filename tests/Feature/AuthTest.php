@@ -82,4 +82,21 @@ class AuthTest extends TestCase
         $response->assertStatus(422)
                 ->assertJsonValidationErrors(['email']);
     }
+
+    public function test_user_cannot_register_with_short_password(): void
+    {
+        $userData= [
+            'name' => 'Teste senha curta',
+            'email' => 'senha_curta@gmail.com',
+            'password' => 'senha',
+            'password_confirmation' => 'senha',
+            'phone' => '9998765432',
+            'cpf' => '123.456.789-90',
+        ];
+
+        $response = $this->postJson('api/register', $userData);
+
+        $response->assertStatus(422)
+                ->assertJsonValidationErrors(['password']);
+    }
 }
