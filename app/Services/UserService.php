@@ -18,14 +18,20 @@ class UserService
         $this->userRepository = $userRepository;
     }
 
-    public function registerUser(array $data): User
+    public function registerUser(array $data): array
     {
 
         if (!isset($data['role_id'])) {
             $data['role_id'] = 2;
         }
 
-        return $this->userRepository->create($data);
+        $user = $this->userRepository->create($data);
+        $token = $user->createToken('auth-token')->plainTextToken;
+
+        return [
+            'user' => $user,
+            'token' => $token
+        ];
     }
 
     public function authenticate(array $credentials): array
