@@ -6,6 +6,7 @@ use App\Services\UserService;
 use Illuminate\Http\Request;
 use App\Http\Requests\RegisterUserRequest;
 use App\Http\Requests\LoginUserRequest;
+use Illuminate\Support\Facades\Auth;
 
 class AuthController extends Controller
 {
@@ -34,6 +35,15 @@ class AuthController extends Controller
         return response()->json([
             'message' => 'Login bem-sucedido!',
             'token' => $response['token'],
+        ]);
+    }
+
+    public function logout()
+    {
+        Auth::user()->tokens()->delete();
+
+        return response()->json([
+            'message' => 'Sessão encerrada com sucesso!',
         ]);
     }
 }
