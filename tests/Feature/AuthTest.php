@@ -175,4 +175,26 @@ class AuthTest extends TestCase
         $response->assertStatus(422)
                 ->assertJsonValidationErrors(['password']);
     }
+
+    public function test_user_can_login_successfully(): void
+    {
+        $password = $this->faker->password(8);
+
+        $userData = User::factory()->create([
+            'password' => bcrypt($password),
+        ]);
+
+        $loginData = [
+            'email' => $userData->email,
+            'password' => $password,
+        ];
+
+        $response = $this->postJson('/api/login', $loginData);
+        
+        $response->assertStatus(200)
+             ->assertJsonStructure([
+                 'message',
+                 'token',
+             ]);
+    }
 }
