@@ -18,12 +18,11 @@ class AuthController extends Controller
 
     public function register(RegisterUserRequest $request)
     {
-        $user = $this->userService->registerUser($request->validated());
-        $token = $user->createToken('auth-token')->plainTextToken;
+        $response = $this->userService->registerUser($request->validated());
 
         return response()->json([
             'message' => 'Usuário registrado com sucesso!',
-            'token' => $token,
+            'token' => $response['token'],
         ]);
     }
 
