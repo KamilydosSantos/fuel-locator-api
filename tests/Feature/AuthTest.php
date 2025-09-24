@@ -197,4 +197,23 @@ class AuthTest extends TestCase
                  'token',
              ]);
     }
+
+    public function test_user_cannot_login_with_invalid_credentials(): void
+    {
+        $user = User::factory()->create([
+            'password' => bcrypt('correct-password'),
+        ]);
+
+        $loginData = [
+            'email' => $user->email,
+            'password' => 'wrong-password',
+        ];
+
+        $response = $this->postJson('api/login', $loginData);
+
+        $response->assertStatus(422)
+                ->assertJsonValidationErrors([
+                    'email' => 'Credenciais inválidas.',
+                ]);
+    }
 }
