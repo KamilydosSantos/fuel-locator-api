@@ -29,16 +29,12 @@ class AuthController extends Controller
 
     public function login(LoginUserRequest $request)
     {
-        try {
-            $credentials = $request->validated();
-            $response = $this->userService->authenticate($credentials);
+        $credentials = $request->validated();
+        $response = $this->userService->authenticate($credentials);
 
-            return response()->json([
-                'message' => 'Login bem-sucedido!',
-                'token' => $response['token'],
-            ]);
-        } catch (ValidationException $e) {
-            return response()->json(['message' => 'Credenciais inválidas.'], 422);
-        }
+        return response()->json([
+            'message' => 'Login bem-sucedido!',
+            'token' => $response['token'],
+        ]);
     }
 }
