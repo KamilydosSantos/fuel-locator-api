@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
 use App\Services\UserService;
 use Illuminate\Http\Request;
 use App\Http\Requests\RegisterUserRequest;
 use App\Http\Requests\LoginUserRequest;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Password;
 
 class AuthController extends Controller
 {
@@ -29,8 +31,7 @@ class AuthController extends Controller
 
     public function login(LoginUserRequest $request)
     {
-        $credentials = $request->validated();
-        $response = $this->userService->authenticate($credentials);
+        $response = $this->userService->authenticate($request->validated());
 
         return response()->json([
             'message' => 'Login bem-sucedido!',
@@ -45,5 +46,25 @@ class AuthController extends Controller
         return response()->json([
             'message' => 'Sessão encerrada com sucesso!',
         ]);
+    }
+
+    public function sendResetLink(Request $request)
+    {
+        $request->validate(['email' => 'required|email']);
+ 
+        $status = Password::sendResetLink(
+            $request->only('email')
+        );
+    
+        if ($status === Password::RESET_LINK_SENT) {
+            return response()->json([
+                'message' => __($status)
+            ], 200);
+        }
+
+        return response()->json([
+            'message' => __($status),
+            'errors' => ['email' => [__($status)]]
+        ], 422);
     }
 }
