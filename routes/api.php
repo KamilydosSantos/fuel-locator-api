@@ -15,3 +15,4 @@ Route::middleware('auth:sanctum')->group(function () {
 });
 
 Route::post('/forgot-password', [AuthController::class, 'sendResetLink']);
+Route::post('/reset-password', [AuthController::class, 'resetPassword']);
