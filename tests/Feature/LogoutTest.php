@@ -38,4 +38,12 @@ class LogoutTest extends TestCase
             'tokenable_id' => $user->id,
         ]);
     }
+
+    public function test_user_cannot_logout_without_authentication_token(): void
+    {
+        $response = $this->postJson('/api/logout');
+
+        $response->assertStatus(401)
+            ->assertJson(['message' => 'Unauthenticated.']);
+    }
 }
