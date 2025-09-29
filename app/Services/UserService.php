@@ -2,18 +2,15 @@
 
 namespace App\Services;
 
-use App\Interfaces\UserInterface;
-use App\Models\User;
+use App\Contracts\UserRepositoryContract;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 
 class UserService
 {
-    protected UserInterface $userRepository;
+    protected UserRepositoryContract $userRepository;
 
-    public function __construct(UserInterface $userRepository)
+    public function __construct(UserRepositoryContract $userRepository)
     {
         $this->userRepository = $userRepository;
     }
@@ -21,7 +18,7 @@ class UserService
     public function registerUser(array $data): array
     {
 
-        if (!isset($data['role_id'])) {
+        if (! isset($data['role_id'])) {
             $data['role_id'] = 2;
         }
 
@@ -30,25 +27,25 @@ class UserService
 
         return [
             'user' => $user,
-            'token' => $token
+            'token' => $token,
         ];
     }
 
     public function authenticate(array $credentials): array
     {
-        if (!Auth::attempt($credentials)) {
+        if (! Auth::attempt($credentials)) {
             throw ValidationException::withMessages([
                 'email' => ['Credenciais inválidas.'],
             ]);
         }
-        
+
         $user = Auth::user();
 
         $token = $user->createToken('auth-token')->plainTextToken;
 
         return [
             'user' => $user,
-            'token' => $token
+            'token' => $token,
         ];
     }
 }

@@ -2,11 +2,11 @@
 
 namespace App\Repositories;
 
-use App\Interfaces\UserInterface;
+use App\Contracts\UserRepositoryContract;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 
-class UserRepository implements UserInterface
+class UserRepository implements UserRepositoryContract
 {
     public function create(array $data): User
     {
@@ -16,7 +16,7 @@ class UserRepository implements UserInterface
             'password' => Hash::make($data['password']),
             'phone' => $data['phone'] ?? null,
             'cpf' => $data['cpf'] ?? null,
-            'role_id' => $data['role_id']
+            'role_id' => $data['role_id'],
         ]);
     }
 

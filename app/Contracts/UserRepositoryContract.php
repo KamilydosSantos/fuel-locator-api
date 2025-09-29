@@ -1,11 +1,12 @@
 <?php
 
-namespace App\Interfaces;
+namespace App\Contracts;
 
 use App\Models\User;
 
-interface UserInterface
+interface UserRepositoryContract
 {
     public function create(array $data): User;
+
     public function findById(int $id): ?User;
 }
