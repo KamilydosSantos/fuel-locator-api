@@ -52,4 +52,18 @@ class ResetPasswordTest extends TestCase
 
         $this->assertTrue(Hash::check($newPassword, $user->fresh()->password));
     }
+
+    public function test_user_cannot_reset_password_with_invalid_email(): void
+    {
+        Notification::fake();
+
+        $response = $this->postJson('api/forgot-password', [
+            'email' => 'invalid_email@email.com',
+        ]);
+
+        $response->assertStatus(200)
+            ->assertJsonStructure(['message']);
+
+        Notification::assertNothingSent();
+    }
 }
