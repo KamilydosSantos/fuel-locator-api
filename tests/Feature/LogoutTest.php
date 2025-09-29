@@ -46,4 +46,16 @@ class LogoutTest extends TestCase
         $response->assertStatus(401)
             ->assertJson(['message' => 'Unauthenticated.']);
     }
+
+    public function test_user_cannot_logout_with_invalid_or_non_existent_token(): void
+    {
+        $invalidToken = 'a-simple-fake-token-string';
+
+        $response = $this->withHeaders([
+            'Authorization' => 'Bearer '.$invalidToken,
+        ])->postJson('/api/logout');
+
+        $response->assertStatus(401)
+            ->assertJson(['message' => 'Unauthenticated.']);
+    }
 }
