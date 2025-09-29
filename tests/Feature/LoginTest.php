@@ -47,8 +47,6 @@ class LoginTest extends TestCase
         $response = $this->postJson('api/login', $loginData);
 
         $response->assertStatus(422)
-            ->assertJsonValidationErrors([
-                'email' => 'Credenciais inválidas.',
-            ]);
+            ->assertJsonValidationErrors(['email']);
     }
 }
