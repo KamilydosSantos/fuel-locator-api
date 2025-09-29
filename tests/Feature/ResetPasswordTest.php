@@ -66,4 +66,29 @@ class ResetPasswordTest extends TestCase
 
         Notification::assertNothingSent();
     }
+
+    public function test_user_cannot_reset_password_with_invalid_token(): void
+    {
+        Notification::fake();
+
+        $user = User::factory()->create([
+            'email' => 'test_user@email.com',
+            'password' => bcrypt('old-password'),
+        ]);
+
+        $invalidToken = 'a-simple-fake-token-string';
+        $newPassword = 'new-password123';
+
+        $response = $this->postJson('api/reset-password', [
+            'email' => $user->email,
+            'token' => $invalidToken,
+            'password' => $newPassword,
+            'password_confirmation' => $newPassword,
+        ]);
+
+        $response->assertStatus(422)
+            ->assertJsonValidationErrors('email');
+
+        $this->assertTrue(Hash::check('old-password', $user->fresh()->password));
+    }
 }
