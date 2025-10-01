@@ -30,4 +30,13 @@ class RoleChangeController extends Controller
             'data' => $roleChange,
         ], 201);
     }
+
+    public function listPendingRequests()
+    {
+        $requests = $this->roleChangeService->getPendingRequests();
+
+        return response()->json([
+            'data' => $requests,
+        ]);
+    }
 }
