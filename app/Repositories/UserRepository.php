@@ -8,9 +8,16 @@ use Illuminate\Support\Facades\Hash;
 
 class UserRepository implements UserRepositoryContract
 {
+    protected $model;
+
+    public function __construct(User $model)
+    {
+        $this->model = $model;
+    }
+
     public function create(array $data): User
     {
-        return User::create([
+        return $this->model->create([
             'name' => $data['name'],
             'email' => $data['email'],
             'password' => Hash::make($data['password']),
@@ -22,6 +29,6 @@ class UserRepository implements UserRepositoryContract
 
     public function findById(int $id): ?User
     {
-        return User::find($id);
+        return $this->model->find($id);
     }
 }
