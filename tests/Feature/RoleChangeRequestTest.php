@@ -36,9 +36,36 @@ class RoleChangeRequestTest extends TestCase
 
         $this->assertDatabaseHas('role_change_requests', [
             'user_id' => $user->id,
-            'phone' => '11999999999',
-            'cpf' => '12345678901',
+            'phone' => '9998765432',
+            'cpf' => '123.456.789-90',
             'status_id' => 1,
         ]);
+    }
+
+    public function test_user_cannot_submit_role_change_when_existing_requests_are_pending_or_approved(): void
+    {
+        $user = User::factory()->create();
+
+        Sanctum::actingAs($user);
+
+        $user->roleChangeRequests()->create([
+            'phone' => '9998765432',
+            'cpf' => '123.456.789-90',
+            'status_id' => 1,
+        ]);
+
+        $payload = [
+            'phone' => '9998765432',
+            'cpf' => '123.456.789-90',
+        ];
+
+        $response = $this->postJson('api/role-requests/submit', $payload);
+
+        $response->assertStatus(422)
+            ->assertJson([
+                'error' => 'Você já possui uma solicitação em andamento ou seu perfil já foi aprovado.',
+            ]);
+
+        $this->assertDatabaseCount('role_change_requests', 1);
     }
 }
