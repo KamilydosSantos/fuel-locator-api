@@ -68,4 +68,19 @@ class RoleChangeRequestTest extends TestCase
 
         $this->assertDatabaseCount('role_change_requests', 1);
     }
+
+    public function test_user_cannot_submit_role_change_request_with_invalid_data(): void
+    {
+        $user = User::factory()->create();
+        Sanctum::actingAs($user);
+
+        $payload = [];
+
+        $response = $this->postJson('api/role-requests/submit', $payload);
+
+        $response->assertStatus(422)
+            ->assertJsonValidationErrors(['phone', 'cpf']);
+
+        $this->assertDatabaseCount('role_change_requests', 0);
+    }
 }
