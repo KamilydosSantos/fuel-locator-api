@@ -34,6 +34,11 @@ class RoleChangeService
         ]);
     }
 
+    public function getPendingRequests()
+    {
+        return $this->roleChangeRepository->getPending();
+    }
+
     private function canSubmitRequest(User $user): bool
     {
         return $user->roleChangeRequests()
