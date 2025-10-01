@@ -83,4 +83,18 @@ class RoleChangeRequestTest extends TestCase
 
         $this->assertDatabaseCount('role_change_requests', 0);
     }
+
+    public function test_ensure_guest_cannot_submit_role_change_request(): void
+    {
+        $payload = [
+            'phone' => '9998765432',
+            'cpf' => '123.456.789-90',
+        ];
+
+        $response = $this->postJson('api/role-requests/submit', $payload);
+
+        $response->assertStatus(401);
+
+        $this->assertDatabaseCount('role_change_requests', 0);
+    }
 }
