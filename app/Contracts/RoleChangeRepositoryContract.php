@@ -3,8 +3,11 @@
 namespace App\Contracts;
 
 use App\Models\RoleChangeRequest;
+use Illuminate\Support\Collection;
 
 interface RoleChangeRepositoryContract
 {
     public function create(array $data): RoleChangeRequest;
+
+    public function getPending(): Collection;
 }
