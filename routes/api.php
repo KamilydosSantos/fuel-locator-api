@@ -21,3 +21,8 @@ Route::post('/reset-password', [AuthController::class, 'resetPassword']);
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('role-requests/submit', [RoleChangeController::class, 'submitRequest'])->name('role_requests.submit');
 });
+
+Route::middleware(['auth:sanctum', 'role:1'])->group(function () {
+    Route::get('role-requests/pending', [RoleChangeController::class, 'listPendingRequests'])
+        ->name('role_requests.pending');
+});
