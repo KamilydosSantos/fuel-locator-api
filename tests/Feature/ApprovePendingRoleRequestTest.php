@@ -48,4 +48,26 @@ class ApprovePendingRoleRequestTest extends TestCase
             'status_id' => 2,
         ]);
     }
+
+    public function test_admin_cannot_approve_request_if_not_pending(): void
+    {
+        $admin = User::factory()->create(['role_id' => 1]);
+        $user = User::factory()->create(['role_id' => 2]);
+
+        $pendingRequest = RoleChangeRequest::factory()->create([
+            'user_id' => $user->id,
+            'phone' => '9998765432',
+            'cpf' => '123.456.789-90',
+            'status_id' => 2,
+        ]);
+
+        Sanctum::actingAs($admin);
+
+        $response = $this->patchJson("api/role-requests/{$pendingRequest->id}/approve");
+
+        $response->assertStatus(404)
+            ->assertJson([
+                'error' => 'Pending request not found.',
+            ]);
+    }
 }
