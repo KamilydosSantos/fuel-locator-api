@@ -32,6 +32,6 @@ class RoleChangeRepository implements RoleChangeRepositoryContract
         return $this->model->where('status_id', 1)
             ->where('id', $id)
             ->with('user')
-            ->firstOrFail();
+            ->first();
     }
 }
