@@ -12,4 +12,6 @@ interface RoleChangeRepositoryContract
     public function getPending(): Collection;
 
     public function findPendingById(int $id): ?RoleChangeRequest;
+
+    public function approve(RoleChangeRequest $request): RoleChangeRequest;
 }
