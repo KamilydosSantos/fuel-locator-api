@@ -40,6 +40,19 @@ class listPendingRoleRequestsTest extends TestCase
                 'data' => [],
             ])
             ->assertJsonCount(1, 'data');
+    }
 
+    public function test_non_admin_cannot_list_pending_role_requests(): void
+    {
+        $user = User::factory()->create(['role_id' => 2]);
+
+        Sanctum::actingAs($user);
+
+        $response = $this->getJson('api/role-requests/pending');
+
+        $response->assertStatus(403)
+            ->assertJson([
+                'error' => 'Unauthorized.',
+            ]);
     }
 }
