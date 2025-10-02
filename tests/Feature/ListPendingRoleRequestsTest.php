@@ -8,7 +8,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
-class listPendingRoleRequestsTest extends TestCase
+class ListPendingRoleRequestsTest extends TestCase
 {
     use RefreshDatabase;
 
