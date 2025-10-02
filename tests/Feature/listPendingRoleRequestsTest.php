@@ -55,4 +55,11 @@ class listPendingRoleRequestsTest extends TestCase
                 'error' => 'Unauthorized.',
             ]);
     }
+
+    public function test_guest_cannot_list_pending_role_requests(): void
+    {
+        $response = $this->getJson('api/role-requests/pending');
+
+        $response->assertStatus(401);
+    }
 }
