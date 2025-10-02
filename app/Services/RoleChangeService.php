@@ -45,6 +45,17 @@ class RoleChangeService
         return $this->roleChangeRepository->findPendingById($id);
     }
 
+    public function approveRequest(int $id): ?RoleChangeRequest
+    {
+        $request = $this->roleChangeRepository->findPendingById($id);
+
+        if (! $request) {
+            return null;
+        }
+
+        return $this->roleChangeRepository->approve($request);
+    }
+
     private function canSubmitRequest(User $user): bool
     {
         return $user->roleChangeRequests()
