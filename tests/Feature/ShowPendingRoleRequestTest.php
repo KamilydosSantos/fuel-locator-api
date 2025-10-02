@@ -1,0 +1,51 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\RoleChangeRequest;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Laravel\Sanctum\Sanctum;
+use Tests\TestCase;
+
+class ShowPendingRoleRequestTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->seed(\StatusSeeder::class);
+    }
+
+    public function test_admin_can_view_pending_request(): void
+    {
+        $admin = User::factory()->create(['role_id' => 1]);
+        $user = User::factory()->create(['role_id' => 2]);
+
+        $pendingRequest = RoleChangeRequest::factory()->create([
+            'user_id' => $user->id,
+            'phone' => '9998765432',
+            'cpf' => '123.456.789-90',
+            'status_id' => 1,
+        ]);
+
+        Sanctum::actingAs($admin);
+
+        $response = $this->getJson("api/role-requests/pending/{$pendingRequest->id}");
+
+        $response->assertStatus(200)
+            ->assertJsonStructure([
+                'data' => [],
+            ])
+            ->assertJson([
+                'data' => [
+                    'id' => $pendingRequest->id,
+                    'phone' => '9998765432',
+                    'cpf' => '123.456.789-90',
+                    'status_id' => 1,
+                ],
+            ]);
+    }
+}
