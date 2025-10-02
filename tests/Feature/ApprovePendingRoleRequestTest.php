@@ -107,4 +107,23 @@ class ApprovePendingRoleRequestTest extends TestCase
                 'error' => 'Pending request not found.',
             ]);
     }
+
+    public function test_guest_cannot_approve_pending_request(): void
+    {
+        $user = User::factory()->create(['role_id' => 2]);
+
+        $pendingRequest = RoleChangeRequest::factory()->create([
+            'user_id' => $user->id,
+            'phone' => '9998765432',
+            'cpf' => '123.456.789-90',
+            'status_id' => 1,
+        ]);
+
+        $response = $this->patchJson("api/role-requests/{$pendingRequest->id}/approve");
+
+        $response->assertStatus(401)
+            ->assertJson([
+                'message' => 'Unauthenticated.',
+            ]);
+    }
 }
