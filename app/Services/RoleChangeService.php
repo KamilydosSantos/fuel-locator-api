@@ -7,6 +7,7 @@ use App\Models\RoleChangeRequest;
 use App\Models\User;
 use App\Repositories\RoleChangeRepository;
 use App\Repositories\UserRepository;
+use Illuminate\Database\Eloquent\Collection;
 
 class RoleChangeService
 {
@@ -34,9 +35,14 @@ class RoleChangeService
         ]);
     }
 
-    public function getPendingRequests()
+    public function getPendingRequests(): Collection
     {
         return $this->roleChangeRepository->getPending();
+    }
+
+    public function getPendingRequestById(int $id): ?RoleChangeRequest
+    {
+        return $this->roleChangeRepository->findPendingById($id);
     }
 
     private function canSubmitRequest(User $user): bool
