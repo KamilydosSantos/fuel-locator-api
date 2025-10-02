@@ -91,4 +91,20 @@ class ShowPendingRoleRequestTest extends TestCase
                 'error' => 'Unauthorized.',
             ]);
     }
+
+    public function test_admin_cannot_view_non_existent_pending_request(): void
+    {
+        $admin = User::factory()->create(['role_id' => 1]);
+
+        Sanctum::actingAs($admin);
+
+        $nonExistentId = 9999;
+
+        $response = $this->getJson("api/role-requests/pending/{$nonExistentId}");
+
+        $response->assertStatus(404)
+            ->assertJson([
+                'error' => 'Pending request not found.',
+            ]);
+    }
 }
