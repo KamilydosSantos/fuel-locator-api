@@ -34,4 +34,11 @@ class RoleChangeRepository implements RoleChangeRepositoryContract
             ->with('user')
             ->first();
     }
+
+    public function approve(RoleChangeRequest $request): RoleChangeRequest
+    {
+        $request->update(['status_id' => 2]);
+
+        return $request->refresh();
+    }
 }
