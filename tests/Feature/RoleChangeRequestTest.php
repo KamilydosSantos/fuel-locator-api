@@ -4,13 +4,12 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Foundation\Testing\WithFaker;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
 class RoleChangeRequestTest extends TestCase
 {
-    use RefreshDatabase, WithFaker;
+    use RefreshDatabase;
 
     protected function setUp(): void
     {
@@ -84,7 +83,7 @@ class RoleChangeRequestTest extends TestCase
         $this->assertDatabaseCount('role_change_requests', 0);
     }
 
-    public function test_ensure_guest_cannot_submit_role_change_request(): void
+    public function test_guest_cannot_submit_role_change_request(): void
     {
         $payload = [
             'phone' => '9998765432',
