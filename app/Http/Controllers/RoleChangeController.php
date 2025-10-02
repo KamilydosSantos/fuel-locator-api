@@ -54,4 +54,19 @@ class RoleChangeController extends Controller
             'data' => $request,
         ]);
     }
+
+    public function approveRequest(int $id)
+    {
+        $request = $this->roleChangeService->approveRequest($id);
+
+        if (! $request) {
+            return response()->json([
+                'error' => 'Pending request not found.',
+            ], 404);
+        }
+
+        return response()->json([
+            'data' => $request,
+        ]);
+    }
 }
