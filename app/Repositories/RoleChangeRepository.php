@@ -41,4 +41,11 @@ class RoleChangeRepository implements RoleChangeRepositoryContract
 
         return $request->refresh();
     }
+
+    public function reject(RoleChangeRequest $request): RoleChangeRequest
+    {
+        $request->update(['status_id' => 3]);
+
+        return $request->refresh();
+    }
 }
