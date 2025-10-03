@@ -1,0 +1,51 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\RoleChangeRequest;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Laravel\Sanctum\Sanctum;
+use Tests\TestCase;
+
+class RejectPendingRoleRequestTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->seed(\StatusSeeder::class);
+    }
+
+    public function test_admin_can_reject_pending_request(): void
+    {
+        $admin = User::factory()->create(['role_id' => 1]);
+        $user = User::factory()->create(['role_id' => 2]);
+
+        $pendingRequest = RoleChangeRequest::factory()->create([
+            'user_id' => $user->id,
+            'phone' => '9998765432',
+            'cpf' => '123.456.789-90',
+            'status_id' => 1,
+        ]);
+
+        Sanctum::actingAs($admin);
+
+        $response = $this->patchJson("api/role-requests/{$pendingRequest->id}/reject");
+
+        $response->assertStatus(200)
+            ->assertJson([
+                'data' => [
+                    'id' => $pendingRequest->id,
+                    'status_id' => 3,
+                ],
+            ]);
+
+        $this->assertDatabaseHas('role_change_requests', [
+            'id' => $pendingRequest->id,
+            'status_id' => 3,
+        ]);
+    }
+}
