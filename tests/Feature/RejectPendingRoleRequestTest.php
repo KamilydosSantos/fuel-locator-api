@@ -70,4 +70,25 @@ class RejectPendingRoleRequestTest extends TestCase
                 'error' => 'Pending request not found.',
             ]);
     }
+
+    public function test_non_admin_cannot_reject_pending_request(): void
+    {
+        $user = User::factory()->create(['role_id' => 2]);
+
+        $pendingRequest = RoleChangeRequest::factory()->create([
+            'user_id' => $user->id,
+            'phone' => '9998765432',
+            'cpf' => '123.456.789-90',
+            'status_id' => 1,
+        ]);
+
+        Sanctum::actingAs($user);
+
+        $response = $this->patchJson("api/role-requests/{$pendingRequest->id}/reject");
+
+        $response->assertStatus(403)
+            ->assertJson([
+                'error' => 'Unauthorized.',
+            ]);
+    }
 }
