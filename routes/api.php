@@ -28,4 +28,6 @@ Route::middleware(['auth:sanctum', 'role:1'])->group(function () {
     Route::get('role-requests/pending/{id}', [RoleChangeController::class, 'showPendingRequest'])->name('role_requests.pending.show');
 
     Route::patch('role-requests/{id}/approve', [RoleChangeController::class, 'approveRequest'])->name('role_requests.approve');
+
+    Route::patch('role-requests/{id}/reject', [RoleChangeController::class, 'rejectRequest'])->name('role_requests.reject');
 });
