@@ -17,4 +17,9 @@ class Status extends Model
     {
         return $this->hasMany(RoleChangeRequest::class, 'status_id');
     }
+
+    public function suggestions()
+    {
+        return $this->hasMany(FuelPriceSuggestion::class);
+    }
 }
