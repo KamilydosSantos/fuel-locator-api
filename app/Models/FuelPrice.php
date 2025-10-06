@@ -1,0 +1,32 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+class FuelPrice extends Model
+{
+    protected $table = 'fuel_prices';
+
+    protected $fillable = [
+        'station_id',
+        'fuel_id',
+        'price',
+        'last_updated_at',
+    ];
+
+    public function fuel()
+    {
+        return $this->belongsTo(Fuel::class);
+    }
+
+    public function station()
+    {
+        return $this->belongsTo(Station::class);
+    }
+
+    public function suggestions()
+    {
+        return $this->hasMany(FuelPriceSuggestion::class);
+    }
+}
