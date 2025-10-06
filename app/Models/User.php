@@ -59,4 +59,9 @@ class User extends Authenticatable
     {
         return $this->hasMany(RoleChangeRequest::class);
     }
+
+    public function suggestions()
+    {
+        return $this->hasMany(FuelPriceSuggestion::class);
+    }
 }
