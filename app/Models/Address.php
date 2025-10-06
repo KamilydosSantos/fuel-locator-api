@@ -22,4 +22,9 @@ class Address extends Model
     {
         return $this->belongsTo(City::class);
     }
+
+    public function station()
+    {
+        return $this->hasOne(Station::class);
+    }
 }
