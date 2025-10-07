@@ -25,7 +25,7 @@ class RoleChangeRequestFactory extends Factory
             'user_id' => User::factory(),
             'status_id' => Status::factory(),
             'cpf' => $this->faker->numerify('###.###.###-##'),
-            'phone' => $this->faker->numerify('(##) #####-####'),
+            'phone' => $this->faker->numerify('(##)#####-####'),
         ];
     }
 
