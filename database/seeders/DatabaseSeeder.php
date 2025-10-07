@@ -19,5 +19,6 @@ class DatabaseSeeder extends Seeder
             StatusSeeder::class,
             RoleChangeRequestSeeder::class,
         ]);
+        $this->call(CitySeeder::class);
     }
 }
