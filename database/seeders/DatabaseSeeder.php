@@ -20,6 +20,7 @@ class DatabaseSeeder extends Seeder
             CitySeeder::class,
             AddressSeeder::class,
             StationSeeder::class,
+            FuelSeeder::class,
         ]);
     }
 }
