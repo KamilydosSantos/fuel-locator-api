@@ -17,7 +17,7 @@ return new class extends Migration
             $table->foreignId('fuel_price_id')->constrained()->onDelete('cascade');
             $table->foreignId('status_id')->constrained('status')->onDelete('cascade');
             $table->decimal('suggested_price', 10, 2);
-            $table->string('photo_path')->nullable();
+            $table->string('photo_path');
             $table->timestamp('suggested_at')->useCurrent();
             $table->timestamps();
         });
