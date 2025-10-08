@@ -22,6 +22,7 @@ class DatabaseSeeder extends Seeder
             StationSeeder::class,
             FuelSeeder::class,
             FuelPriceSeeder::class,
+            FuelPriceSuggestionSeeder::class,
         ]);
     }
 }
