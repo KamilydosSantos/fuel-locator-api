@@ -19,6 +19,7 @@ class DatabaseSeeder extends Seeder
             RoleChangeRequestSeeder::class,
             CitySeeder::class,
             AddressSeeder::class,
+            StationSeeder::class,
         ]);
     }
 }
