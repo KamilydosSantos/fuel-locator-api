@@ -47,6 +47,11 @@ class RejectPendingRoleRequestTest extends TestCase
             'id' => $pendingRequest->id,
             'status_id' => 3,
         ]);
+
+        $this->assertDatabaseHas('users', [
+            'id' => $user->id,
+            'role_id' => 2,
+        ]);
     }
 
     public function test_admin_cannot_reject_request_if_not_pending(): void
