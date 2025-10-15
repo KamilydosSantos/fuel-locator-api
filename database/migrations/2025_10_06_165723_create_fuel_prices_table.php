@@ -16,6 +16,7 @@ return new class extends Migration
             $table->foreignId('station_id')->constrained()->onDelete('cascade');
             $table->foreignId('fuel_id')->constrained()->onDelete('cascade');
             $table->decimal('price', 10, 2);
+            $table->boolean('is_valid')->default(false);
             $table->timestamp('last_updated_at')->nullable();
             $table->timestamps();
         });
