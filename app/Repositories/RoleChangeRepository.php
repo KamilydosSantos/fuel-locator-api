@@ -38,6 +38,7 @@ class RoleChangeRepository implements RoleChangeRepositoryContract
     public function approve(RoleChangeRequest $request): RoleChangeRequest
     {
         $request->update(['status_id' => 2]);
+        $request->user->update(['role_id' => 3]);
 
         return $request->refresh();
     }
