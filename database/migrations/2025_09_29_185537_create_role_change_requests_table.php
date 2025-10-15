@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('role_change_requests', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->constrained()->onDelete('cascade');
-            $table->foreignId('status_id')->constrained('status')->cascadeOnDelete();
+            $table->foreignId('status_id')->default(1)->constrained('status')->cascadeOnDelete();
             $table->string('phone', 14);
             $table->string('cpf', 14);
             $table->timestamp('requested_at')->useCurrent();
