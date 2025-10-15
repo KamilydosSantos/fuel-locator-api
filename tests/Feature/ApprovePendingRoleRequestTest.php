@@ -47,6 +47,11 @@ class ApprovePendingRoleRequestTest extends TestCase
             'id' => $pendingRequest->id,
             'status_id' => 2,
         ]);
+
+        $this->assertDatabaseHas('users', [
+            'id' => $user->id,
+            'role_id' => 3,
+        ]);
     }
 
     public function test_admin_cannot_approve_request_if_not_pending(): void
