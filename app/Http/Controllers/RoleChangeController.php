@@ -26,7 +26,7 @@ class RoleChangeController extends Controller
         );
 
         return response()->json([
-            'message' => 'Solicitação enviada e aguardando aprovação.',
+            'message' => 'Request submitted and pending approval.',
             'data' => $roleChange,
         ], 201);
     }
