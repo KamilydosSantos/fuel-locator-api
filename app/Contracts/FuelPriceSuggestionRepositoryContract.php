@@ -10,4 +10,6 @@ interface fuelPriceSuggestionRepositoryContract
     public function create(array $data): FuelPriceSuggestion;
 
     public function getPendingByUser(int $userId): Collection;
+
+    public function updatePendingSuggestion(FuelPriceSuggestion $suggestion, array $data): FuelPriceSuggestion;
 }
