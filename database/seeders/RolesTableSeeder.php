@@ -2,9 +2,8 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
-use Illuminate\Database\Seeder;
 use App\Models\Role;
+use Illuminate\Database\Seeder;
 
 class RolesTableSeeder extends Seeder
 {
@@ -15,12 +14,17 @@ class RolesTableSeeder extends Seeder
     {
         Role::create([
             'id' => 1,
-            'name' => 'admin'
+            'name' => 'admin',
         ]);
 
         Role::create([
             'id' => 2,
-            'name' => 'user'
+            'name' => 'user',
+        ]);
+
+        Role::create([
+            'id' => 3,
+            'name' => 'collaborator',
         ]);
     }
 }
