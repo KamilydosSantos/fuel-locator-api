@@ -12,6 +12,6 @@ class FuelPriceSuggestionSeeder extends Seeder
      */
     public function run(): void
     {
-        FuelPriceSuggestion::factory(200)->create();
+        FuelPriceSuggestion::factory(2)->create();
     }
 }
