@@ -15,6 +15,7 @@ class FuelPrice extends Model
         'station_id',
         'fuel_id',
         'price',
+        'is_valid',
         'last_updated_at',
     ];
 
