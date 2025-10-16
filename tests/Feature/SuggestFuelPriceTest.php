@@ -1,0 +1,53 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Fuel;
+use App\Models\FuelPrice;
+use App\Models\Station;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Laravel\Sanctum\Sanctum;
+use Tests\TestCase;
+
+class SuggestFuelPriceTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_collaborator_can_suggest_fuel_price(): void
+    {
+        $collaborator = User::factory()->create(['role_id' => 3]);
+
+        $fuel = Fuel::factory()->create(['id' => 1]);
+        $station = Station::factory()->create(['id' => 1]);
+
+        $photo = UploadedFile::fake()->image('fuel.jpg');
+
+        Sanctum::actingAs($collaborator);
+
+        $formData = [
+            'fuel_id' => $fuel->id,
+            'station_id' => $station->id,
+            'suggested_price' => 5.49,
+            'photo' => $photo,
+        ];
+
+        $response = $this->postJson('api/fuel-price-suggestions', $formData);
+
+        $response->assertStatus(201)
+            ->assertJson([
+                'message' => 'Suggestion successfully submitted.',
+            ]);
+
+        $fuelPriceSaved = FuelPrice::where('fuel_id', $fuel->id)
+            ->where('station_id', $station->id)
+            ->first();
+
+        $this->assertDatabaseHas('fuel_price_suggestions', [
+            'user_id' => $collaborator->id,
+            'fuel_price_id' => $fuelPriceSaved->id,
+            'suggested_price' => 5.49,
+        ]);
+    }
+}
