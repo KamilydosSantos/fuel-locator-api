@@ -103,7 +103,7 @@ class SuggestFuelPriceTest extends TestCase
     {
         $collaborator = User::factory()->create(['role_id' => 3]);
 
-        $station = Station::factory()->create();
+        $station = Station::factory()->create(['id' => 1]);
 
         $photo = UploadedFile::fake()->image('fuel.jpg');
 
@@ -115,9 +115,31 @@ class SuggestFuelPriceTest extends TestCase
             'photo' => $photo,
         ];
 
-        $response = $this->postJson('/api/fuel-price-suggestions', $formData);
+        $response = $this->postJson('api/fuel-price-suggestions', $formData);
 
         $response->assertStatus(422)
             ->assertJsonValidationErrors(['fuel_id']);
+    }
+
+    public function test_collaborator_cannot_suggest_fuel_price_without_station_id(): void
+    {
+        $collaborator = User::factory()->create(['role_id' => 3]);
+
+        $fuel = Fuel::factory()->create(['id' => 1]);
+
+        $photo = UploadedFile::fake()->image('fuel.jpg');
+
+        Sanctum::actingAs($collaborator);
+
+        $formData = [
+            'fuel_id' => $fuel->id,
+            'suggested_price' => 5.49,
+            'photo' => $photo,
+        ];
+
+        $response = $this->postJson('api/fuel-price-suggestions', $formData);
+
+        $response->assertStatus(422)
+            ->assertJsonValidationErrors(['station_id']);
     }
 }
