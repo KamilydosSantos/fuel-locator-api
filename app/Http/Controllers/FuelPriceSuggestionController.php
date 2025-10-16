@@ -27,4 +27,15 @@ class FuelPriceSuggestionController extends Controller
             'data' => $suggestion,
         ], 201);
     }
+
+    public function pending(): JsonResponse
+    {
+        $userId = auth()->id();
+
+        $suggestions = $this->fuelPriceSuggestionService->getPendingSuggestionsForUser($userId);
+
+        return response()->json([
+            'data' => $suggestions,
+        ]);
+    }
 }
