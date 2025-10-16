@@ -47,6 +47,7 @@ class SuggestFuelPriceTest extends TestCase
         $this->assertDatabaseHas('fuel_price_suggestions', [
             'user_id' => $collaborator->id,
             'fuel_price_id' => $fuelPriceSaved->id,
+            'status_id' => 1,
             'suggested_price' => 5.49,
         ]);
     }
