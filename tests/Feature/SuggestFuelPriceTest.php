@@ -76,4 +76,26 @@ class SuggestFuelPriceTest extends TestCase
                 'error' => 'Unauthorized.',
             ]);
     }
+
+    public function test_guest_cannot_suggest_fuel_price(): void
+    {
+        $fuel = Fuel::factory()->create(['id' => 1]);
+        $station = Station::factory()->create(['id' => 1]);
+
+        $photo = UploadedFile::fake()->image('fuel.jpg');
+
+        $formData = [
+            'fuel_id' => $fuel->id,
+            'station_id' => $station->id,
+            'suggested_price' => 5.49,
+            'photo' => $photo,
+        ];
+
+        $response = $this->postJson('api/fuel-price-suggestions', $formData);
+
+        $response->assertStatus(401)
+            ->assertJson([
+                'message' => 'Unauthenticated.',
+            ]);
+    }
 }
