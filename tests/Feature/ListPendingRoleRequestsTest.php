@@ -12,13 +12,6 @@ class ListPendingRoleRequestsTest extends TestCase
 {
     use RefreshDatabase;
 
-    protected function setUp(): void
-    {
-        parent::setUp();
-
-        $this->seed(\StatusSeeder::class);
-    }
-
     public function test_admin_can_list_pending_role_requests(): void
     {
         $admin = User::factory()->create(['role_id' => 1]);

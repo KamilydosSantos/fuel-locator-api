@@ -11,16 +11,9 @@ class RoleChangeRequestTest extends TestCase
 {
     use RefreshDatabase;
 
-    protected function setUp(): void
-    {
-        parent::setUp();
-
-        $this->seed(\StatusSeeder::class);
-    }
-
     public function test_user_can_submit_role_change_request_successfully(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role_id' => 2]);
 
         Sanctum::actingAs($user);
 
@@ -43,7 +36,7 @@ class RoleChangeRequestTest extends TestCase
 
     public function test_user_cannot_submit_role_change_when_existing_requests_are_pending_or_approved(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role_id' => 2]);
 
         Sanctum::actingAs($user);
 
@@ -70,7 +63,7 @@ class RoleChangeRequestTest extends TestCase
 
     public function test_user_cannot_submit_role_change_request_with_invalid_data(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role_id' => 2]);
         Sanctum::actingAs($user);
 
         $payload = [];

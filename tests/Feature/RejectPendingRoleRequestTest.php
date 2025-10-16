@@ -12,13 +12,6 @@ class RejectPendingRoleRequestTest extends TestCase
 {
     use RefreshDatabase;
 
-    protected function setUp(): void
-    {
-        parent::setUp();
-
-        $this->seed(\StatusSeeder::class);
-    }
-
     public function test_admin_can_reject_pending_request(): void
     {
         $admin = User::factory()->create(['role_id' => 1]);
