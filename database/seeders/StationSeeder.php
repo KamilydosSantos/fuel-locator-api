@@ -12,6 +12,24 @@ class StationSeeder extends Seeder
      */
     public function run(): void
     {
-        Station::factory()->count(50)->create();
+        $path = database_path('data/stations.csv');
+        $file = fopen($path, 'r');
+
+        $header = fgetcsv($file, 0, ',');
+
+        while (($row = fgetcsv($file, 0, ',')) !== false) {
+            $data = array_combine($header, $row);
+
+            Station::create([
+                'id' => $data['id'],
+                'address_id' => $data['address_id'],
+                'name' => $data['name'],
+                'brand' => $data['brand'],
+                'created_at' => $data['created_at'],
+                'updated_at' => $data['updated_at'],
+            ]);
+        }
+
+        fclose($file);
     }
 }
