@@ -42,4 +42,18 @@ class ListPendingUserFuelPriceSuggestionsTest extends TestCase
             ])
             ->assertJsonCount(1, 'data');
     }
+
+    public function test_non_collaborator_cannot_list_pending_fuel_price_suggestions(): void
+    {
+        $user = User::factory()->create(['role_id' => 2]);
+
+        Sanctum::actingAs($user);
+
+        $response = $this->getJson('api/fuel-price-suggestions/pending');
+
+        $response->assertStatus(403)
+            ->assertJson([
+                'error' => 'Unauthorized.',
+            ]);
+    }
 }
