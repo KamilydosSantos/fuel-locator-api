@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\FuelPriceSuggestion;
 use App\Repositories\FuelPriceRepository;
 use App\Repositories\FuelPriceSuggestionRepository;
+use Illuminate\Support\Collection;
 
 class FuelPriceSuggestionService
 {
@@ -42,5 +43,10 @@ class FuelPriceSuggestionService
             'suggested_price' => $data['suggested_price'],
             'photo_path' => $data['photo_path'] ?? null,
         ]);
+    }
+
+    public function getPendingSuggestionsForUser(int $userId): Collection
+    {
+        return $this->fuelPriceSuggestionRepository->getPendingByUser($userId);
     }
 }
