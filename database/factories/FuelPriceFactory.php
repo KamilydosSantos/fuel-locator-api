@@ -25,6 +25,7 @@ class FuelPriceFactory extends Factory
             'station_id' => Station::inRandomOrder()->value('id') ?? Station::factory(),
             'fuel_id' => Fuel::inRandomOrder()->value('id') ?? Fuel::factory(),
             'price' => $this->faker->randomFloat(2, 4.50, 7.50),
+            'is_valid' => true,
             'last_updated_at' => $this->faker->dateTimeBetween('-2 days', 'now'),
         ];
     }
