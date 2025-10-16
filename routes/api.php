@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\FuelPriceSuggestionController;
 use App\Http\Controllers\RoleChangeController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
@@ -18,8 +19,12 @@ Route::middleware('auth:sanctum')->group(function () {
 Route::post('/forgot-password', [AuthController::class, 'sendResetLink']);
 Route::post('/reset-password', [AuthController::class, 'resetPassword']);
 
-Route::middleware('auth:sanctum')->group(function () {
+Route::middleware('auth:sanctum', 'role:2')->group(function () {
     Route::post('role-requests/submit', [RoleChangeController::class, 'submitRequest'])->name('role_requests.submit');
+});
+
+Route::middleware('auth:sanctum', 'role:3')->group(function () {
+    Route::post('/fuel-price-suggestions', [FuelPriceSuggestionController::class, 'store']);
 });
 
 Route::middleware(['auth:sanctum', 'role:1'])->group(function () {
