@@ -4,6 +4,7 @@ namespace App\Repositories;
 
 use App\Contracts\FuelPriceSuggestionRepositoryContract;
 use App\Models\FuelPriceSuggestion;
+use Illuminate\Support\Collection;
 
 class FuelPriceSuggestionRepository implements FuelPriceSuggestionRepositoryContract
 {
@@ -17,5 +18,15 @@ class FuelPriceSuggestionRepository implements FuelPriceSuggestionRepositoryCont
     public function create(array $data): FuelPriceSuggestion
     {
         return $this->model->create($data);
+    }
+
+    public function getPendingByUser(int $userId): Collection
+    {
+        return $this->model
+            ->where('user_id', $userId)
+            ->where('status_id', 1)
+            ->with(['price.fuel', 'price.station'])
+            ->orderBy('created_at', 'desc')
+            ->get();
     }
 }
