@@ -49,4 +49,14 @@ class FuelPriceSuggestionService
     {
         return $this->fuelPriceSuggestionRepository->getPendingByUser($userId);
     }
+
+    public function updateSuggestion(FuelPriceSuggestion $suggestion, array $data): FuelPriceSuggestion
+    {
+        if (isset($data['photo'])) {
+            $data['photo_path'] = $data['photo']->store('suggestions', 'public');
+            unset($data['photo']);
+        }
+
+        return $this->fuelPriceSuggestionRepository->updatePendingSuggestion($suggestion, $data);
+    }
 }
