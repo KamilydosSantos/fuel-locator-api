@@ -1,0 +1,46 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\FuelPriceSuggestion;
+use App\Repositories\FuelPriceRepository;
+use App\Repositories\FuelPriceSuggestionRepository;
+
+class FuelPriceSuggestionService
+{
+    protected $FuelPriceSuggestionRepository;
+
+    protected $FuelPriceRepository;
+
+    public function __construct(FuelPriceSuggestionRepository $fuelPriceSuggestionRepository, FuelPriceRepository $fuelPriceRepository)
+    {
+        $this->fuelPriceSuggestionRepository = $fuelPriceSuggestionRepository;
+        $this->fuelPriceRepository = $fuelPriceRepository;
+    }
+
+    public function createSuggestion(array $data, int $userId, $photo = null): FuelPriceSuggestion
+    {
+        $fuelPrice = $this->fuelPriceRepository->findByStationAndFuel(
+            $data['station_id'],
+            $data['fuel_id'],
+        );
+
+        if (! $fuelPrice) {
+            throw ValidationException::withMessages([
+                'fuel_id' => 'No price record found for the selected station and fuel.',
+            ]);
+        }
+
+        if ($photo) {
+            $path = $photo->store('suggestions', 'public');
+            $data['photo_path'] = $path;
+        }
+
+        return $this->fuelPriceSuggestionRepository->create([
+            'fuel_price_id' => $fuelPrice->id,
+            'user_id' => $userId,
+            'suggested_price' => $data['suggested_price'],
+            'photo_path' => $data['photo_path'] ?? null,
+        ]);
+    }
+}
