@@ -29,4 +29,11 @@ class FuelPriceSuggestionRepository implements FuelPriceSuggestionRepositoryCont
             ->orderBy('created_at', 'desc')
             ->get();
     }
+
+    public function updatePendingSuggestion(FuelPriceSuggestion $suggestion, array $data): FuelPriceSuggestion
+    {
+        $suggestion->update($data);
+
+        return $suggestion;
+    }
 }
