@@ -142,4 +142,39 @@ class SuggestFuelPriceTest extends TestCase
         $response->assertStatus(422)
             ->assertJsonValidationErrors(['station_id']);
     }
+
+    public function test_collaborator_cannot_suggest_price_with_non_numeric_or_non_existent_price(): void
+    {
+        $collaborator = User::factory()->create(['role_id' => 3]);
+
+        $fuel = Fuel::factory()->create(['id' => 1]);
+        $station = Station::factory()->create(['id' => 1]);
+
+        $photo = UploadedFile::fake()->image('fuel.jpg');
+
+        Sanctum::actingAs($collaborator);
+
+        $formData = [
+            'fuel_id' => $fuel->id,
+            'station_id' => $station->id,
+            'photo' => $photo,
+        ];
+
+        $response = $this->postJson('api/fuel-price-suggestions', $formData);
+
+        $response->assertStatus(422)
+            ->assertJsonValidationErrors(['suggested_price']);
+
+        $formData = [
+            'fuel_id' => $fuel->id,
+            'station_id' => $station->id,
+            'suggested_price' => 'abc',
+            'photo' => $photo,
+        ];
+
+        $response = $this->postJson('api/fuel-price-suggestions', $formData);
+
+        $response->assertStatus(422)
+            ->assertJsonValidationErrors(['suggested_price']);
+    }
 }
