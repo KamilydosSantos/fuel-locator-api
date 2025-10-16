@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreFuelPriceSuggestionRequest;
+use App\Http\Requests\UpdateFuelPriceSuggestionRequest;
+use App\Models\FuelPriceSuggestion;
 use App\Services\FuelPriceSuggestionService;
 use Illuminate\Http\JsonResponse;
 
@@ -36,6 +38,16 @@ class FuelPriceSuggestionController extends Controller
 
         return response()->json([
             'data' => $suggestions,
+        ]);
+    }
+
+    public function update(UpdateFuelPriceSuggestionRequest $request, FuelPriceSuggestion $suggestion)
+    {
+        $data = $request->validated();
+        $this->fuelPriceSuggestionService->updateSuggestion($suggestion, $data);
+
+        return response()->json([
+            'message' => 'Suggestion updated successfully.',
         ]);
     }
 }
