@@ -56,4 +56,14 @@ class ListPendingUserFuelPriceSuggestionsTest extends TestCase
                 'error' => 'Unauthorized.',
             ]);
     }
+
+    public function test_guest_cannot_list_pending_fuel_price_suggestions(): void
+    {
+        $response = $this->getJson('api/fuel-price-suggestions/pending');
+
+        $response->assertStatus(401)
+            ->assertJson([
+                'message' => 'Unauthenticated.',
+            ]);
+    }
 }
