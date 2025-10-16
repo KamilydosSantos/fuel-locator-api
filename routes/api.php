@@ -26,6 +26,7 @@ Route::middleware('auth:sanctum', 'role:2')->group(function () {
 Route::middleware('auth:sanctum', 'role:3')->group(function () {
     Route::post('/fuel-price-suggestions', [FuelPriceSuggestionController::class, 'store']);
     Route::get('/fuel-price-suggestions/pending', [FuelPriceSuggestionController::class, 'pending']);
+    Route::patch('/fuel-price-suggestions/{suggestion}', [FuelPriceSuggestionController::class, 'update']);
 });
 
 Route::middleware(['auth:sanctum', 'role:1'])->group(function () {
