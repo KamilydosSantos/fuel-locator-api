@@ -22,7 +22,7 @@ class Station extends Model
         return $this->belongsTo(Address::class);
     }
 
-    public function prices()
+    public function fuelPrices()
     {
         return $this->hasMany(FuelPrice::class);
     }

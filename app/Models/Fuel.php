@@ -15,7 +15,7 @@ class Fuel extends Model
         'name',
     ];
 
-    public function prices()
+    public function fuelPrices()
     {
         return $this->hasMany(FuelPrice::class);
     }

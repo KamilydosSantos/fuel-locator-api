@@ -25,7 +25,7 @@ class FuelPriceSuggestion extends Model
         return $this->belongsTo(User::class);
     }
 
-    public function price()
+    public function fuelPrice()
     {
         return $this->belongsTo(FuelPrice::class);
     }
