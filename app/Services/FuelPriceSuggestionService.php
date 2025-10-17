@@ -64,4 +64,20 @@ class FuelPriceSuggestionService
     {
         return $this->fuelPriceSuggestionRepository->getAllPending();
     }
+
+    public function approveSuggestion(FuelPriceSuggestion $suggestion): FuelPriceSuggestion
+    {
+        if ($suggestion->status_id !== 1) {
+            throw new \Exception('Only pending suggestions can be approved.');
+        }
+
+        $fuelPrice = $suggestion->fuelPrice;
+        $this->fuelPriceRepository->update($fuelPrice, [
+            'price' => $suggestion->suggested_price,
+        ]);
+
+        $this->fuelPriceSuggestionRepository->updateStatus($suggestion, 2);
+
+        return $suggestion->fresh(['user', 'fuelPrice']);
+    }
 }
