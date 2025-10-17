@@ -45,4 +45,13 @@ class FuelPriceSuggestionRepository implements FuelPriceSuggestionRepositoryCont
             ->orderByDesc('created_at')
             ->get();
     }
+
+    public function updateStatus(FuelPriceSuggestion $suggestion, int $statusId): FuelPriceSuggestion
+    {
+        $suggestion->update([
+            'status_id' => $statusId,
+        ]);
+
+        return $suggestion;
+    }
 }
