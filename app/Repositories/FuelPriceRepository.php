@@ -20,4 +20,11 @@ class FuelPriceRepository implements FuelPriceRepositoryContract
             ->where('fuel_id', $fuelId)
             ->first();
     }
+
+    public function update(FuelPrice $fuelPrice, array $data): FuelPrice
+    {
+        $fuelPrice->update($data);
+
+        return $fuelPrice;
+    }
 }
