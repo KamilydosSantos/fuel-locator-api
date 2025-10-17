@@ -30,7 +30,7 @@ class FuelPriceSuggestionController extends Controller
         ], 201);
     }
 
-    public function pending(): JsonResponse
+    public function pendingByUser(): JsonResponse
     {
         $userId = auth()->id();
 
@@ -48,6 +48,15 @@ class FuelPriceSuggestionController extends Controller
 
         return response()->json([
             'message' => 'Suggestion updated successfully.',
+        ]);
+    }
+
+    public function pendingAll(): JsonResponse
+    {
+        $pendingSuggestions = $this->fuelPriceSuggestionService->getAllPendingSuggestions();
+
+        return response()->json([
+            'data' => $pendingSuggestions,
         ]);
     }
 }
