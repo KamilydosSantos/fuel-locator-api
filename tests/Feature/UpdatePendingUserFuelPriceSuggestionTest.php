@@ -60,4 +60,46 @@ class UpdatePendingUserFuelPriceSuggestionTest extends TestCase
         $updatedSuggestion = FuelPriceSuggestion::find($suggestion->id);
         $this->assertNotNull($updatedSuggestion->photo_path);
     }
+
+    public function test_collaborator_can_update_only_price_of_fuel_price_suggestion(): void
+    {
+        $collaborator = User::factory()->create(['role_id' => 3]);
+        Sanctum::actingAs($collaborator);
+
+        $fuel = Fuel::factory()->create(['id' => 1]);
+        $station = Station::factory()->create(['id' => 1]);
+
+        $fuelPrice = FuelPrice::where('fuel_id', $fuel->id)
+            ->where('station_id', $station->id)
+            ->first();
+
+        $suggestion = FuelPriceSuggestion::factory()->create([
+            'user_id' => $collaborator->id,
+            'fuel_price_id' => $fuelPrice->id,
+            'status_id' => 1,
+            'suggested_price' => 5.49,
+            'photo_path' => 'suggestions/old_photo.jpg',
+        ]);
+
+        $newPrice = 2.29;
+
+        $formData = [
+            '_method' => 'PATCH',
+            'suggested_price' => $newPrice,
+        ];
+
+        $response = $this->postJson("/api/fuel-price-suggestions/{$suggestion->id}", $formData);
+
+        $response->assertStatus(200)
+            ->assertJson([
+                'message' => 'Suggestion updated successfully.',
+            ]);
+
+        $this->assertDatabaseHas('fuel_price_suggestions', [
+            'id' => $suggestion->id,
+            'user_id' => $collaborator->id,
+            'suggested_price' => $newPrice,
+            'photo_path' => 'suggestions/old_photo.jpg',
+        ]);
+    }
 }
