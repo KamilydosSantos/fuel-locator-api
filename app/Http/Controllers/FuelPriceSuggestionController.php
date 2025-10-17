@@ -59,4 +59,14 @@ class FuelPriceSuggestionController extends Controller
             'data' => $pendingSuggestions,
         ]);
     }
+
+    public function approve(FuelPriceSuggestion $suggestion)
+    {
+        $updatedSuggestion = $this->fuelPriceSuggestionService->approveSuggestion($suggestion);
+
+        return response()->json([
+            'message' => 'Suggestion approved successfully.',
+            'data' => $updatedSuggestion,
+        ]);
+    }
 }
