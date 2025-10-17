@@ -14,4 +14,6 @@ interface FuelPriceSuggestionRepositoryContract
     public function updatePendingSuggestion(FuelPriceSuggestion $suggestion, array $data): FuelPriceSuggestion;
 
     public function getAllPending(): Collection;
+
+    public function updateStatus(FuelPriceSuggestion $suggestion, int $statusId): FuelPriceSuggestion;
 }
