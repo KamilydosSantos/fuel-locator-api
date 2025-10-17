@@ -5,11 +5,13 @@ namespace App\Contracts;
 use App\Models\FuelPriceSuggestion;
 use Illuminate\Support\Collection;
 
-interface fuelPriceSuggestionRepositoryContract
+interface FuelPriceSuggestionRepositoryContract
 {
     public function create(array $data): FuelPriceSuggestion;
 
     public function getPendingByUser(int $userId): Collection;
 
     public function updatePendingSuggestion(FuelPriceSuggestion $suggestion, array $data): FuelPriceSuggestion;
+
+    public function getAllPending(): Collection;
 }
