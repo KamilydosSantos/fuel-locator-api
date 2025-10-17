@@ -44,7 +44,7 @@ class UpdatePendingUserFuelPriceSuggestionTest extends TestCase
             'photo' => $photo,
         ];
 
-        $response = $this->postJson("/api/fuel-price-suggestions/{$suggestion->id}", $formData);
+        $response = $this->postJson("api/fuel-price-suggestions/{$suggestion->id}", $formData);
 
         $response->assertStatus(200)
             ->assertJson([
@@ -88,7 +88,7 @@ class UpdatePendingUserFuelPriceSuggestionTest extends TestCase
             'suggested_price' => $newPrice,
         ];
 
-        $response = $this->postJson("/api/fuel-price-suggestions/{$suggestion->id}", $formData);
+        $response = $this->postJson("api/fuel-price-suggestions/{$suggestion->id}", $formData);
 
         $response->assertStatus(200)
             ->assertJson([
@@ -130,7 +130,7 @@ class UpdatePendingUserFuelPriceSuggestionTest extends TestCase
             'photo' => $newPhoto,
         ];
 
-        $response = $this->postJson("/api/fuel-price-suggestions/{$suggestion->id}", $formData);
+        $response = $this->postJson("api/fuel-price-suggestions/{$suggestion->id}", $formData);
 
         $response->assertStatus(200)
             ->assertJson([
@@ -142,5 +142,41 @@ class UpdatePendingUserFuelPriceSuggestionTest extends TestCase
         $this->assertNotEquals('suggestions/old_photo.jpg', $updatedSuggestion->photo_path);
 
         $this->assertEquals(5.49, $updatedSuggestion->suggested_price);
+    }
+
+    public function test_non_collaborator_cannot_update_fuel_price_suggestion(): void
+    {
+        $user = User::factory()->create(['role_id' => 2]);
+        Sanctum::actingAs($user);
+
+        $fuel = Fuel::factory()->create(['id' => 1]);
+        $station = Station::factory()->create(['id' => 1]);
+
+        $fuelPrice = FuelPrice::where('fuel_id', $fuel->id)
+            ->where('station_id', $station->id)
+            ->first();
+
+        $suggestion = FuelPriceSuggestion::factory()->create([
+            'user_id' => $user->id,
+            'fuel_price_id' => $fuelPrice->id,
+            'status_id' => 1,
+            'suggested_price' => 5.49,
+        ]);
+
+        $photo = UploadedFile::fake()->image('new_fuel.jpg');
+        $newPrice = 2.29;
+
+        $formData = [
+            '_method' => 'PATCH',
+            'suggested_price' => $newPrice,
+            'photo' => $photo,
+        ];
+
+        $response = $this->postJson("api/fuel-price-suggestions/{$suggestion->id}", $formData);
+
+        $response->assertStatus(403)
+            ->assertJson([
+                'error' => 'Unauthorized.',
+            ]);
     }
 }
