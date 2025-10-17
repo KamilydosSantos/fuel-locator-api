@@ -1,0 +1,63 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Fuel;
+use App\Models\FuelPrice;
+use App\Models\FuelPriceSuggestion;
+use App\Models\Station;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Laravel\Sanctum\Sanctum;
+use Tests\TestCase;
+
+class UpdatePendingUserFuelPriceSuggestionTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_collaborator_can_update_fuel_price_suggestion(): void
+    {
+        $collaborator = User::factory()->create(['role_id' => 3]);
+        Sanctum::actingAs($collaborator);
+
+        $fuel = Fuel::factory()->create(['id' => 1]);
+        $station = Station::factory()->create(['id' => 1]);
+
+        $fuelPrice = FuelPrice::where('fuel_id', $fuel->id)
+            ->where('station_id', $station->id)
+            ->first();
+
+        $suggestion = FuelPriceSuggestion::factory()->create([
+            'user_id' => $collaborator->id,
+            'fuel_price_id' => $fuelPrice->id,
+            'status_id' => 1,
+            'suggested_price' => 5.49,
+        ]);
+
+        $photo = UploadedFile::fake()->image('new_fuel.jpg');
+        $newPrice = 2.29;
+
+        $formData = [
+            '_method' => 'PATCH',
+            'suggested_price' => $newPrice,
+            'photo' => $photo,
+        ];
+
+        $response = $this->postJson("/api/fuel-price-suggestions/{$suggestion->id}", $formData);
+
+        $response->assertStatus(200)
+            ->assertJson([
+                'message' => 'Suggestion updated successfully.',
+            ]);
+
+        $this->assertDatabaseHas('fuel_price_suggestions', [
+            'id' => $suggestion->id,
+            'user_id' => $collaborator->id,
+            'suggested_price' => $newPrice,
+        ]);
+
+        $updatedSuggestion = FuelPriceSuggestion::find($suggestion->id);
+        $this->assertNotNull($updatedSuggestion->photo_path);
+    }
+}
