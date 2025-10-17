@@ -59,4 +59,9 @@ class FuelPriceSuggestionService
 
         return $this->fuelPriceSuggestionRepository->updatePendingSuggestion($suggestion, $data);
     }
+
+    public function getAllPendingSuggestions(): Collection
+    {
+        return $this->fuelPriceSuggestionRepository->getAllPending();
+    }
 }
