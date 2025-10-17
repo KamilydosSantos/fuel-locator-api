@@ -25,7 +25,7 @@ class FuelPriceSuggestionRepository implements FuelPriceSuggestionRepositoryCont
         return $this->model
             ->where('user_id', $userId)
             ->where('status_id', 1)
-            ->with(['price.fuel', 'price.station'])
+            ->with(['fuelPrice.fuel', 'fuelPrice.station'])
             ->orderBy('created_at', 'desc')
             ->get();
     }
@@ -35,5 +35,14 @@ class FuelPriceSuggestionRepository implements FuelPriceSuggestionRepositoryCont
         $suggestion->update($data);
 
         return $suggestion;
+    }
+
+    public function getAllPending(): Collection
+    {
+        return $this->model
+            ->with(['user', 'fuelPrice.fuel', 'fuelPrice.station'])
+            ->where('status_id', 1)
+            ->orderByDesc('created_at')
+            ->get();
     }
 }
