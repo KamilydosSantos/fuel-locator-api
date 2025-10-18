@@ -257,4 +257,40 @@ class UpdatePendingUserFuelPriceSuggestionTest extends TestCase
             'photo_path' => 'suggestions/old_photo.jpg',
         ]);
     }
+
+    public function test_collaborator_cannot_update_fuel_price_suggestion_if_not_pending(): void
+    {
+        $collaborator = User::factory()->create(['role_id' => 3]);
+        Sanctum::actingAs($collaborator);
+
+        $fuel = Fuel::factory()->create(['id' => 1]);
+        $station = Station::factory()->create(['id' => 1]);
+
+        $fuelPrice = FuelPrice::where('fuel_id', $fuel->id)
+            ->where('station_id', $station->id)
+            ->first();
+
+        $suggestion = FuelPriceSuggestion::factory()->create([
+            'user_id' => $collaborator->id,
+            'fuel_price_id' => $fuelPrice->id,
+            'status_id' => 2,
+            'suggested_price' => 5.49,
+        ]);
+
+        $photo = UploadedFile::fake()->image('new_fuel.jpg');
+        $newPrice = 2.29;
+
+        $formData = [
+            '_method' => 'PATCH',
+            'suggested_price' => $newPrice,
+            'photo' => $photo,
+        ];
+
+        $response = $this->postJson("api/fuel-price-suggestions/{$suggestion->id}", $formData);
+
+        $response->assertStatus(422)
+            ->assertJson([
+                'error' => 'Only pending suggestions can be updated.',
+            ]);
+    }
 }
