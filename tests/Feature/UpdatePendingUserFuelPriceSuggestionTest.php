@@ -214,4 +214,47 @@ class UpdatePendingUserFuelPriceSuggestionTest extends TestCase
                 'message' => 'Unauthenticated.',
             ]);
     }
+
+    public function test_collaborator_cannot_update_fuel_price_suggestion_if_not_owner(): void
+    {
+        $owner = User::factory()->create(['role_id' => 3]);
+
+        $fuel = Fuel::factory()->create(['id' => 1]);
+        $station = Station::factory()->create(['id' => 1]);
+
+        $fuelPrice = FuelPrice::where('fuel_id', $fuel->id)
+            ->where('station_id', $station->id)
+            ->first();
+
+        $suggestion = FuelPriceSuggestion::factory()->create([
+            'user_id' => $owner->id,
+            'fuel_price_id' => $fuelPrice->id,
+            'status_id' => 1,
+            'suggested_price' => 5.49,
+            'photo_path' => 'suggestions/old_photo.jpg',
+        ]);
+
+        $collaborator = User::factory()->create(['role_id' => 3]);
+        Sanctum::actingAs($collaborator);
+
+        $photo = UploadedFile::fake()->image('new_fuel.jpg');
+        $newPrice = 2.29;
+
+        $formData = [
+            '_method' => 'PATCH',
+            'suggested_price' => $newPrice,
+            'photo' => $photo,
+        ];
+
+        $response = $this->postJson("api/fuel-price-suggestions/{$suggestion->id}", $formData);
+
+        $response->assertStatus(403);
+
+        $this->assertDatabaseHas('fuel_price_suggestions', [
+            'id' => $suggestion->id,
+            'user_id' => $owner->id,
+            'suggested_price' => 5.49,
+            'photo_path' => 'suggestions/old_photo.jpg',
+        ]);
+    }
 }
