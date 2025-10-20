@@ -81,6 +81,7 @@ class FuelPriceSuggestionService
         $fuelPrice = $suggestion->fuelPrice;
         $this->fuelPriceRepository->update($fuelPrice, [
             'price' => $suggestion->suggested_price,
+            'is_valid' => true,
         ]);
 
         $this->fuelPriceSuggestionRepository->updateStatus($suggestion, 2);
