@@ -15,5 +15,7 @@ interface FuelPriceSuggestionRepositoryContract
 
     public function getAllPending(): Collection;
 
+    public function findPendingById(int $suggestionId): ?FuelPriceSuggestion;
+
     public function updateStatus(FuelPriceSuggestion $suggestion, int $statusId): FuelPriceSuggestion;
 }
