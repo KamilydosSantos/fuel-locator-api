@@ -324,4 +324,54 @@ class UpdatePendingUserFuelPriceSuggestionTest extends TestCase
         $response->assertStatus(422)
             ->assertJsonValidationErrors(['suggested_price']);
     }
+
+    public function test_collaborator_cannot_update_fuel_price_suggestion_with_invalid_photo(): void
+    {
+        $collaborator = User::factory()->create(['role_id' => 3]);
+        Sanctum::actingAs($collaborator);
+
+        $fuel = Fuel::factory()->create();
+        $station = Station::factory()->create();
+
+        $fuelPrice = FuelPrice::factory()->create([
+            'fuel_id' => $fuel->id,
+            'station_id' => $station->id,
+        ]);
+
+        $suggestion = FuelPriceSuggestion::factory()->create([
+            'user_id' => $collaborator->id,
+            'fuel_price_id' => $fuelPrice->id,
+            'status_id' => 1,
+            'suggested_price' => 5.49,
+            'photo_path' => 'suggestions/photo.jpg',
+        ]);
+
+        $invalidFile = UploadedFile::fake()->create('document.pdf', 100, 'application/pdf');
+
+        $formData = [
+            'fuel_id' => $fuel->id,
+            'station_id' => $station->id,
+            'suggested_price' => 5.67,
+            'photo' => $invalidFile,
+        ];
+
+        $response = $this->patchJson("/api/fuel-price-suggestions/{$suggestion->id}", $formData);
+
+        $response->assertStatus(422)
+            ->assertJsonValidationErrors(['photo']);
+
+        $largePhoto = UploadedFile::fake()->create('large_photo.jpg', 6000, 'image/jpeg');
+
+        $formData = [
+            'fuel_id' => $fuel->id,
+            'station_id' => $station->id,
+            'suggested_price' => 5.67,
+            'photo' => $largePhoto,
+        ];
+
+        $response = $this->patchJson("/api/fuel-price-suggestions/{$suggestion->id}", $formData);
+
+        $response->assertStatus(422)
+            ->assertJsonValidationErrors(['photo']);
+    }
 }
