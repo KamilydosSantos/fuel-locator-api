@@ -67,6 +67,21 @@ class FuelPriceSuggestionController extends Controller
         ]);
     }
 
+    public function show(int $id): JsonResponse
+    {
+        $suggestion = $this->fuelPriceSuggestionService->getPendingSuggestionById($id);
+
+        if (! $suggestion) {
+            return response()->json([
+                'error' => 'Pending suggestion not found.',
+            ], 404);
+        }
+
+        return response()->json([
+            'data' => $suggestion,
+        ]);
+    }
+
     public function approve(int $id)
     {
         $suggestion = $this->fuelPriceSuggestionService->approveSuggestion($id);
