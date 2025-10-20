@@ -36,5 +36,6 @@ Route::middleware(['auth:sanctum', 'role:1'])->group(function () {
     Route::patch('role-requests/{id}/reject', [RoleChangeController::class, 'rejectRequest'])->name('role_requests.reject');
 
     Route::get('/fuel-price-suggestions/pending/all', [FuelPriceSuggestionController::class, 'pendingAll']);
+    Route::get('/fuel-price-suggestions/pending/{id}', [FuelPriceSuggestionController::class, 'show']);
     Route::patch('/fuel-price-suggestions/{id}/approve', [FuelPriceSuggestionController::class, 'approve']);
 });
