@@ -14,8 +14,7 @@ class UpdateFuelPriceSuggestionRequest extends FormRequest
         $suggestion = $this->route('suggestion');
 
         return $suggestion
-            && $suggestion->user_id === auth()->id()
-            && $suggestion->status_id === 1;
+            && $suggestion->user_id === auth()->id();
     }
 
     /**
@@ -26,8 +25,8 @@ class UpdateFuelPriceSuggestionRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'suggested_price' => 'sometimes|numeric',
-            'photo' => 'sometimes|file|image',
+            'suggested_price' => 'sometimes|numeric|min:0',
+            'photo' => 'sometimes|image|mimes:jpeg,png,jpg|max:5120',
         ];
     }
 }
