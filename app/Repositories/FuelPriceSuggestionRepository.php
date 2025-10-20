@@ -46,6 +46,15 @@ class FuelPriceSuggestionRepository implements FuelPriceSuggestionRepositoryCont
             ->get();
     }
 
+    public function findPendingById(int $suggestionId): ?FuelPriceSuggestion
+    {
+        return $this->model
+            ->with(['user', 'fuelPrice.fuel', 'fuelPrice.station'])
+            ->where('status_id', 1)
+            ->where('id', $suggestionId)
+            ->first();
+    }
+
     public function updateStatus(FuelPriceSuggestion $suggestion, int $statusId): FuelPriceSuggestion
     {
         $suggestion->update([
