@@ -87,4 +87,17 @@ class FuelPriceSuggestionService
 
         return $suggestion->fresh(['user', 'fuelPrice']);
     }
+
+    public function rejectSuggestion(int $id): ?FuelPriceSuggestion
+    {
+        $suggestion = $this->fuelPriceSuggestionRepository->findPendingById($id);
+
+        if (! $suggestion) {
+            return null;
+        }
+
+        $this->fuelPriceSuggestionRepository->updateStatus($suggestion, 3);
+
+        return $suggestion->fresh(['user', 'fuelPrice']);
+    }
 }
