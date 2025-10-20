@@ -65,6 +65,11 @@ class FuelPriceSuggestionService
         return $this->fuelPriceSuggestionRepository->getAllPending();
     }
 
+    public function getPendingSuggestionById(int $id): ?FuelPriceSuggestion
+    {
+        return $this->fuelPriceSuggestionRepository->findPendingById($id);
+    }
+
     public function approveSuggestion(int $id): ?FuelPriceSuggestion
     {
         $suggestion = $this->fuelPriceSuggestionRepository->findPendingById($id);
