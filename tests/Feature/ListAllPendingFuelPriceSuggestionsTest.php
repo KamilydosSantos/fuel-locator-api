@@ -72,4 +72,30 @@ class ListAllPendingFuelPriceSuggestionsTest extends TestCase
                 'error' => 'Unauthorized.',
             ]);
     }
+
+    public function test_guest_cannot_list_pending_fuel_price_suggestions(): void
+    {
+        $collaborator = User::factory()->create(['role_id' => 3]);
+
+        $fuel = Fuel::factory()->create(['id' => 1]);
+        $station = Station::factory()->create(['id' => 1]);
+
+        $fuelPrice = FuelPrice::where('fuel_id', $fuel->id)
+            ->where('station_id', $station->id)
+            ->first();
+
+        $suggestion = FuelPriceSuggestion::factory()->create([
+            'user_id' => $collaborator->id,
+            'fuel_price_id' => $fuelPrice->id,
+            'status_id' => 1,
+            'suggested_price' => 5.49,
+        ]);
+
+        $response = $this->getJson('api/fuel-price-suggestions/pending/all');
+
+        $response->assertStatus(401)
+            ->assertJson([
+                'message' => 'Unauthenticated.',
+            ]);
+    }
 }
