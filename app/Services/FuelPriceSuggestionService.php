@@ -65,10 +65,12 @@ class FuelPriceSuggestionService
         return $this->fuelPriceSuggestionRepository->getAllPending();
     }
 
-    public function approveSuggestion(FuelPriceSuggestion $suggestion): FuelPriceSuggestion
+    public function approveSuggestion(int $id): ?FuelPriceSuggestion
     {
-        if ($suggestion->status_id !== 1) {
-            throw new \Exception('Only pending suggestions can be approved.');
+        $suggestion = $this->fuelPriceSuggestionRepository->findPendingById($id);
+
+        if (! $suggestion) {
+            return null;
         }
 
         $fuelPrice = $suggestion->fuelPrice;
