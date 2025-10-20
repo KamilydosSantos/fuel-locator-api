@@ -82,7 +82,7 @@ class FuelPriceSuggestionController extends Controller
         ]);
     }
 
-    public function approve(int $id)
+    public function approve(int $id): JsonResponse
     {
         $suggestion = $this->fuelPriceSuggestionService->approveSuggestion($id);
 
@@ -94,6 +94,22 @@ class FuelPriceSuggestionController extends Controller
 
         return response()->json([
             'message' => 'Suggestion approved successfully.',
+            'data' => $suggestion,
+        ]);
+    }
+
+    public function reject(int $id): JsonResponse
+    {
+        $suggestion = $this->fuelPriceSuggestionService->rejectSuggestion($id);
+
+        if (! $suggestion) {
+            return response()->json([
+                'error' => 'Pending suggestion not found.',
+            ], 404);
+        }
+
+        return response()->json([
+            'message' => 'Suggestion rejected successfully.',
             'data' => $suggestion,
         ]);
     }
