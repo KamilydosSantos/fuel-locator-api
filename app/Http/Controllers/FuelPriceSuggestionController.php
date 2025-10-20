@@ -44,6 +44,13 @@ class FuelPriceSuggestionController extends Controller
     public function update(UpdateFuelPriceSuggestionRequest $request, FuelPriceSuggestion $suggestion)
     {
         $data = $request->validated();
+
+        if ($suggestion->status_id !== 1) {
+            return response()->json([
+                'error' => 'Only pending suggestions can be updated.',
+            ], 422);
+        }
+
         $this->fuelPriceSuggestionService->updateSuggestion($suggestion, $data);
 
         return response()->json([
@@ -60,13 +67,19 @@ class FuelPriceSuggestionController extends Controller
         ]);
     }
 
-    public function approve(FuelPriceSuggestion $suggestion)
+    public function approve(int $id)
     {
-        $updatedSuggestion = $this->fuelPriceSuggestionService->approveSuggestion($suggestion);
+        $suggestion = $this->fuelPriceSuggestionService->approveSuggestion($id);
+
+        if (! $suggestion) {
+            return response()->json([
+                'error' => 'Pending suggestion not found.',
+            ], 404);
+        }
 
         return response()->json([
             'message' => 'Suggestion approved successfully.',
-            'data' => $updatedSuggestion,
+            'data' => $suggestion,
         ]);
     }
 }
