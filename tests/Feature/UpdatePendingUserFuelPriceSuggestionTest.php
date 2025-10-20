@@ -293,4 +293,35 @@ class UpdatePendingUserFuelPriceSuggestionTest extends TestCase
                 'error' => 'Only pending suggestions can be updated.',
             ]);
     }
+
+    public function test_collaborator_cannot_update_fuel_price_suggestion_with_non_numeric_price(): void
+    {
+        $collaborator = User::factory()->create(['role_id' => 3]);
+        Sanctum::actingAs($collaborator);
+
+        $fuel = Fuel::factory()->create(['id' => 1]);
+        $station = Station::factory()->create(['id' => 1]);
+
+        $fuelPrice = FuelPrice::where('fuel_id', $fuel->id)
+            ->where('station_id', $station->id)
+            ->first();
+
+        $suggestion = FuelPriceSuggestion::factory()->create([
+            'user_id' => $collaborator->id,
+            'fuel_price_id' => $fuelPrice->id,
+            'status_id' => 1,
+            'suggested_price' => 5.49,
+            'photo_path' => 'suggestions/old_photo.jpg',
+        ]);
+
+        $formData = [
+            '_method' => 'PATCH',
+            'suggested_price' => 'abc',
+        ];
+
+        $response = $this->patchJson("/api/fuel-price-suggestions/{$suggestion->id}", $formData);
+
+        $response->assertStatus(422)
+            ->assertJsonValidationErrors(['suggested_price']);
+    }
 }
