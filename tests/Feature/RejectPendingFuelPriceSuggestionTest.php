@@ -105,4 +105,33 @@ class RejectPendingFuelPriceSuggestionTest extends TestCase
                 'message' => 'Unauthenticated.',
             ]);
     }
+
+    public function test_admin_cannot_reject_not_pending_fuel_price_suggestion(): void
+    {
+        $collaborator = User::factory()->create(['role_id' => 3]);
+
+        $fuel = Fuel::factory()->create(['id' => 1]);
+        $station = Station::factory()->create(['id' => 1]);
+
+        $fuelPrice = FuelPrice::where('fuel_id', $fuel->id)
+            ->where('station_id', $station->id)
+            ->first();
+
+        $suggestion = FuelPriceSuggestion::factory()->create([
+            'user_id' => $collaborator->id,
+            'fuel_price_id' => $fuelPrice->id,
+            'status_id' => 2,
+            'suggested_price' => 5.49,
+        ]);
+
+        $admin = User::factory()->create(['role_id' => 1]);
+        Sanctum::actingAs($admin);
+
+        $response = $this->patchJson("api/fuel-price-suggestions/{$suggestion->id}/reject");
+
+        $response->assertStatus(404)
+            ->assertJson([
+                'error' => 'Pending suggestion not found.',
+            ]);
+    }
 }
