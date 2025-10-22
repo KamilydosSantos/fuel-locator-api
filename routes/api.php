@@ -3,6 +3,7 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\FuelPriceSuggestionController;
 use App\Http\Controllers\RoleChangeController;
+use App\Http\Controllers\StationMapController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
@@ -40,3 +41,5 @@ Route::middleware(['auth:sanctum', 'role:1'])->group(function () {
     Route::patch('/fuel-price-suggestions/{id}/approve', [FuelPriceSuggestionController::class, 'approve']);
     Route::patch('/fuel-price-suggestions/{id}/reject', [FuelPriceSuggestionController::class, 'reject']);
 });
+
+Route::get('/stations/map', [StationMapController::class, 'index']);
