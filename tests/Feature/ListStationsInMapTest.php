@@ -21,7 +21,7 @@ class ListStationsInMapTest extends TestCase
         Fuel::factory()->create(['id' => 2, 'name' => 'Gasolina Aditivada']);
     }
 
-    public function test_user_can_list_stations_within_bounds_and_valid_zoom()
+    public function test_returns_stations_within_bounds_when_zoom_is_valid(): void
     {
         $city = City::factory()->create();
         $address = Address::factory()->create([
@@ -43,5 +43,29 @@ class ListStationsInMapTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertJsonCount(1, 'data');
+    }
+
+    public function test_returns_empty_result_when_no_stations_within_bounds(): void
+    {
+        $city = City::factory()->create();
+        $address = Address::factory()->create([
+            'city_id' => $city->id,
+            'latitude' => -31.0,
+            'longitude' => -52.0,
+        ]);
+
+        $station = Station::factory()->create(['address_id' => $address->id]);
+
+        FuelPrice::factory()->create([
+            'station_id' => $station->id,
+            'fuel_id' => 1,
+            'price' => 5.49,
+            'is_valid' => true,
+        ]);
+
+        $response = $this->getJson('/api/stations/map?fuel_id=1&bounds[north]=-80.0&bounds[south]=-80.1&bounds[east]=-71.2&bounds[west]=-71.3&zoom=14');
+
+        $response->assertStatus(200);
+        $response->assertJsonCount(0, 'data');
     }
 }
