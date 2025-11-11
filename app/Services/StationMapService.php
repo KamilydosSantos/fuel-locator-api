@@ -16,7 +16,7 @@ class StationMapService
 
     public function getStationsInBounds(int $fuelId, array $bounds, int $zoom)
     {
-        if ($zoom < 10) {
+        if ($zoom < 13) {
             return [];
         }
 
