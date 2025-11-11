@@ -12,6 +12,7 @@ class Station extends Model
     protected $table = 'stations';
 
     protected $fillable = [
+        'osm_id',
         'address_id',
         'name',
         'brand',

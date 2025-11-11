@@ -13,6 +13,7 @@ return new class extends Migration
     {
         Schema::create('stations', function (Blueprint $table) {
             $table->id();
+            $table->unsignedBigInteger('osm_id')->nullable()->unique();
             $table->foreignId('address_id')->constrained('addresses')->onDelete('cascade');
             $table->string('name');
             $table->string('brand')->nullable();
