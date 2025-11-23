@@ -19,7 +19,7 @@ class FuelPriceSuggestionService
         $this->fuelPriceRepository = $fuelPriceRepository;
     }
 
-    public function createSuggestion(array $data, int $userId, $photo = null): FuelPriceSuggestion
+    public function createSuggestion(array $data, int $userId, $photoFile = null, $photoUrl = null): FuelPriceSuggestion
     {
         $fuelPrice = $this->fuelPriceRepository->findByStationAndFuel(
             $data['station_id'],
@@ -32,9 +32,11 @@ class FuelPriceSuggestionService
             ]);
         }
 
-        if ($photo) {
-            $path = $photo->store('suggestions', 'public');
+        if ($photoFile) {
+            $path = $photoFile->store('suggestions', 'public');
             $data['photo_path'] = $path;
+        } elseif ($photoUrl) {
+            $data['photo_path'] = $photoUrl;
         }
 
         return $this->fuelPriceSuggestionRepository->create([
@@ -45,16 +47,40 @@ class FuelPriceSuggestionService
         ]);
     }
 
-    public function getPendingSuggestionsForUser(int $userId): Collection
+    public function getSuggestionsForUser(int $userId): Collection
     {
-        return $this->fuelPriceSuggestionRepository->getPendingByUser($userId);
+        return $this->fuelPriceSuggestionRepository->getByUser($userId);
     }
 
-    public function updateSuggestion(FuelPriceSuggestion $suggestion, array $data): FuelPriceSuggestion
+    public function getApprovedCountForUser(int $userId): int
     {
-        if (isset($data['photo'])) {
-            $data['photo_path'] = $data['photo']->store('suggestions', 'public');
-            unset($data['photo']);
+        return $this->fuelPriceSuggestionRepository->getApprovedCountByUser($userId);
+    }
+
+    public function updateSuggestion(FuelPriceSuggestion $suggestion, array $data, $photoFile = null, $photoUrl = null): FuelPriceSuggestion
+    {
+        // Se o usuário escolheu outro combustível
+        if (isset($data['fuel_id'])) {
+            // Procura o fuel_price correto para o mesmo posto e o novo combustível
+            $fuelPrice = $this->fuelPriceRepository->findByStationAndFuel(
+                $suggestion->fuelPrice->station_id,
+                $data['fuel_id']
+            );
+
+            if (! $fuelPrice) {
+                throw ValidationException::withMessages([
+                    'fuel_id' => 'Não existe registro de preço para este combustível neste posto.',
+                ]);
+            }
+
+            $data['fuel_price_id'] = $fuelPrice->id;
+            unset($data['fuel_id']);
+        }
+
+        if ($photoFile) {
+            $data['photo_path'] = $photoFile->store('suggestions', 'public');
+        } elseif ($photoUrl) {
+            $data['photo_path'] = $photoUrl;
         }
 
         return $this->fuelPriceSuggestionRepository->updatePendingSuggestion($suggestion, $data);
@@ -100,5 +126,19 @@ class FuelPriceSuggestionService
         $this->fuelPriceSuggestionRepository->updateStatus($suggestion, 3);
 
         return $suggestion->fresh(['user', 'fuelPrice']);
+    }
+
+    public function deleteSuggestion(int $id): void
+    {
+        $suggestion = $this->fuelPriceSuggestionRepository->findPendingById($id);
+
+        if (! $suggestion) {
+            abort(404, 'Suggestion not found');
+        }
+        if ($suggestion->user_id !== auth()->id()) {
+            abort(403, 'Not authorized to delete this suggestion');
+        }
+
+        $this->fuelPriceSuggestionRepository->delete($suggestion);
     }
 }

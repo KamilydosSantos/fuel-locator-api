@@ -40,6 +40,11 @@ class RoleChangeService
         return $this->roleChangeRepository->getPending();
     }
 
+    public function getPendingRequestForUser(int $userId): ?RoleChangeRequest
+    {
+        return $this->roleChangeRepository->findPendingByUserId($userId);
+    }
+
     public function getPendingRequestById(int $id): ?RoleChangeRequest
     {
         return $this->roleChangeRepository->findPendingById($id);

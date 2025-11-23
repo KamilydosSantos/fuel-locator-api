@@ -27,6 +27,15 @@ class RoleChangeRepository implements RoleChangeRepositoryContract
             ->get();
     }
 
+    public function findPendingByUserId(int $userId): ?RoleChangeRequest
+    {
+        return $this->model
+            ->where('user_id', $userId)
+            ->where('status_id', 1)
+            ->latest()
+            ->first();
+    }
+
     public function findPendingById(int $id): ?RoleChangeRequest
     {
         return $this->model->where('status_id', 1)

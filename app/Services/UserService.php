@@ -35,7 +35,7 @@ class UserService
     {
         if (! Auth::attempt($credentials)) {
             throw ValidationException::withMessages([
-                'email' => ['Credenciais inválidas.'],
+                'email' => ['Credenciais inválidas. Verifique os dados informados e tente novamente.'],
             ]);
         }
 

@@ -2,11 +2,13 @@
 
 namespace App\Providers;
 
+use App\Contracts\StationRepositoryContract;
 use App\Contracts\UserRepositoryContract;
 use App\Models\Fuel;
 use App\Models\Station;
 use App\Observers\FuelObserver;
 use App\Observers\StationObserver;
+use App\Repositories\StationRepository;
 use App\Repositories\UserRepository;
 use Illuminate\Support\ServiceProvider;
 
@@ -18,6 +20,7 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(UserRepositoryContract::class, UserRepository::class);
+        $this->app->bind(StationRepositoryContract::class, StationRepository::class);
     }
 
     /**

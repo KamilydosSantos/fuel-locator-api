@@ -29,6 +29,7 @@ class AuthController extends Controller
         return response()->json([
             'message' => 'Usuário registrado com sucesso!',
             'token' => $response['token'],
+            'user' => $response['user'],
         ]);
     }
 
@@ -39,6 +40,7 @@ class AuthController extends Controller
         return response()->json([
             'message' => 'Login bem-sucedido!',
             'token' => $response['token'],
+            'user' => $response['user'],
         ]);
     }
 

@@ -15,24 +15,29 @@ class StationRepository implements StationRepositoryContract
         $this->model = $model;
     }
 
-    public function getStationsInBoundsWithFuel(int $fuelId, array $bounds): Collection
+    public function getStationsByRadius(int $fuelId, float $lat, float $lng, float $radiusKm): Collection
     {
+        $haversine = '(6371 * acos(cos(radians(?)) * cos(radians(addresses.latitude)) * cos(radians(addresses.longitude) - radians(?)) + sin(radians(?)) * sin(radians(addresses.latitude))))';
+
         return $this->model->with([
-            'fuelPrices' => function ($query) use ($fuelId) {
-                $query->where('fuel_id', $fuelId)
-                    ->where('is_valid', 1);
-            },
+            'fuelPrices' => fn ($q) => $q->where('fuel_id', $fuelId)->where('is_valid', 1),
             'fuelPrices.fuel',
             'address',
+            'address.city',
         ])
-            ->whereHas('fuelPrices', function ($query) use ($fuelId) {
-                $query->where('fuel_id', $fuelId)
-                    ->where('is_valid', 1);
-            })
-            ->whereHas('address', function ($query) use ($bounds) {
-                $query->whereBetween('latitude', [$bounds['south'], $bounds['north']])
-                    ->whereBetween('longitude', [$bounds['west'], $bounds['east']]);
-            })
+            ->join('addresses', 'stations.address_id', '=', 'addresses.id')
+            ->whereHas('fuelPrices', fn ($q) => $q->where('fuel_id', $fuelId)->where('is_valid', 1))
+            ->select('stations.*')
+            ->whereRaw("$haversine <= ?", [$lat, $lng, $lat, $radiusKm])
             ->get();
+    }
+
+    public function findById(int $id)
+    {
+        return $this->model->with([
+            'address',
+            'address.city',
+            'fuelPrices.fuel',
+        ])->find($id);
     }
 }

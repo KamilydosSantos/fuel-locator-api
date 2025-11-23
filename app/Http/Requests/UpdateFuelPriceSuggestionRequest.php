@@ -25,7 +25,9 @@ class UpdateFuelPriceSuggestionRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'fuel_id' => 'sometimes|exists:fuels,id',
             'suggested_price' => 'sometimes|numeric|min:0',
+            'collected_at' => 'sometimes|date',
             'photo' => 'sometimes|image|mimes:jpeg,png,jpg|max:5120',
         ];
     }

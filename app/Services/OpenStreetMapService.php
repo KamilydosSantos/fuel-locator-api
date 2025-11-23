@@ -70,7 +70,7 @@ class OpenStreetMapService
                     ],
                     [
                         'address_id' => $address->id,
-                        'name' => $tags['name'] ?? 'Unnamed Station',
+                        'name' => $tags['name'] ?? null,
                         'brand' => $tags['brand'] ?? null,
                     ]
                 );

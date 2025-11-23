@@ -23,11 +23,10 @@ class StationMapRequest extends FormRequest
     {
         return [
             'fuel_id' => 'required|exists:fuels,id',
-            'bounds.north' => 'required|numeric',
-            'bounds.south' => 'required|numeric',
-            'bounds.east' => 'required|numeric',
-            'bounds.west' => 'required|numeric',
-            'zoom' => 'required|integer|min:0|max:22',
+            'fuel_id' => 'required|integer|exists:fuels,id',
+            'lat' => 'required|numeric',
+            'lng' => 'required|numeric',
+            'radius' => 'required|numeric|min:3|max:100',
         ];
     }
 }

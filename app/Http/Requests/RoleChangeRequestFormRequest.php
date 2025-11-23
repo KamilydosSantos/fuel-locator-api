@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 
 class RoleChangeRequestFormRequest extends FormRequest
 {
@@ -23,8 +24,18 @@ class RoleChangeRequestFormRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'phone' => ['required', 'string', 'max:14', 'unique:users,phone'],
-            'cpf' => ['required', 'string', 'max:14', 'unique:users,cpf'],
+            'phone' => [
+                'required',
+                'string',
+                'max:14',
+                Rule::unique('users', 'phone')->ignore(auth()->id()),
+            ],
+            'cpf' => [
+                'required',
+                'string',
+                'max:14',
+                Rule::unique('users', 'cpf')->ignore(auth()->id()),
+            ],
         ];
     }
 }

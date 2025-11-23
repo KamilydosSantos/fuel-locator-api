@@ -40,4 +40,3 @@ class ImportStationsCommand extends Command
         $this->info('All import jobs have been successfully queued.');
     }
 }
-    

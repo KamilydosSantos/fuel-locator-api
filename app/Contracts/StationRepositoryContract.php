@@ -6,5 +6,7 @@ use Illuminate\Support\Collection;
 
 interface StationRepositoryContract
 {
-    public function getStationsInBoundsWithFuel(int $fuelId, array $bounds): Collection;
+    public function getStationsByRadius(int $fuelId, float $lat, float $lng, float $radiusKm): Collection;
+
+    public function findById(int $id);
 }

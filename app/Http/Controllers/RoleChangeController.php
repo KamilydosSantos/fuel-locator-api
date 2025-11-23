@@ -19,16 +19,29 @@ class RoleChangeController extends Controller
     {
         $user = Auth::user();
 
+        $data = $request->validated();
+
         $roleChange = $this->roleChangeService->requestUpgrade(
             $user,
-            $request->validated('phone'),
-            $request->validated('cpf')
+            $data['phone'],
+            $data['cpf']
         );
 
         return response()->json([
             'message' => 'Request submitted and pending approval.',
             'data' => $roleChange,
         ], 201);
+    }
+
+    public function checkPendingRequest()
+    {
+        $user = Auth::user();
+
+        $pendingRequest = $this->roleChangeService->getPendingRequestForUser($user->id);
+
+        return response()->json([
+            'hasPending' => $pendingRequest ? true : false,
+        ]);
     }
 
     public function listPendingRequests()

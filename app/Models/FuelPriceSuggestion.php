@@ -34,4 +34,14 @@ class FuelPriceSuggestion extends Model
     {
         return $this->belongsTo(Status::class);
     }
+
+    public function fuel()
+    {
+        return $this->hasOneThrough(Fuel::class, FuelPrice::class, 'id', 'id', 'fuel_price_id', 'fuel_id');
+    }
+
+    public function station()
+    {
+        return $this->hasOneThrough(Station::class, FuelPrice::class, 'id', 'id', 'fuel_price_id', 'station_id');
+    }
 }

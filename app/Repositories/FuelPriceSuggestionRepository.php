@@ -20,14 +20,21 @@ class FuelPriceSuggestionRepository implements FuelPriceSuggestionRepositoryCont
         return $this->model->create($data);
     }
 
-    public function getPendingByUser(int $userId): Collection
+    public function getByUser(int $userId): Collection
+    {
+        return $this->model
+            ->with(['fuel', 'station'])
+            ->where('user_id', $userId)
+            ->orderBy('created_at', 'desc')
+            ->get();
+    }
+
+    public function getApprovedCountByUser(int $userId): int
     {
         return $this->model
             ->where('user_id', $userId)
-            ->where('status_id', 1)
-            ->with(['fuelPrice.fuel', 'fuelPrice.station'])
-            ->orderBy('created_at', 'desc')
-            ->get();
+            ->where('status_id', 2)
+            ->count();
     }
 
     public function updatePendingSuggestion(FuelPriceSuggestion $suggestion, array $data): FuelPriceSuggestion
@@ -40,7 +47,7 @@ class FuelPriceSuggestionRepository implements FuelPriceSuggestionRepositoryCont
     public function getAllPending(): Collection
     {
         return $this->model
-            ->with(['user', 'fuelPrice.fuel', 'fuelPrice.station'])
+            ->with(['user', 'fuel', 'station'])
             ->where('status_id', 1)
             ->orderByDesc('created_at')
             ->get();
@@ -49,7 +56,7 @@ class FuelPriceSuggestionRepository implements FuelPriceSuggestionRepositoryCont
     public function findPendingById(int $suggestionId): ?FuelPriceSuggestion
     {
         return $this->model
-            ->with(['user', 'fuelPrice.fuel', 'fuelPrice.station'])
+            ->with(['user', 'fuelPrice', 'fuel', 'station', 'station.address', 'station.address.city'])
             ->where('status_id', 1)
             ->where('id', $suggestionId)
             ->first();
@@ -62,5 +69,10 @@ class FuelPriceSuggestionRepository implements FuelPriceSuggestionRepositoryCont
         ]);
 
         return $suggestion;
+    }
+
+    public function delete(FuelPriceSuggestion $suggestion): bool
+    {
+        return $suggestion->delete();
     }
 }

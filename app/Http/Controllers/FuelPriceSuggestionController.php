@@ -20,9 +20,16 @@ class FuelPriceSuggestionController extends Controller
     public function store(StoreFuelPriceSuggestionRequest $request): JsonResponse
     {
         $data = $request->validated();
-        $photo = $request->file('photo');
 
-        $suggestion = $this->fuelPriceSuggestionService->createSuggestion($data, auth()->id(), $photo);
+        $photoFile = $request->file('photo');
+        $photoUrl = $request->input('photo_url');
+
+        $suggestion = $this->fuelPriceSuggestionService->createSuggestion(
+            $data,
+            auth()->id(),
+            $photoFile,
+            $photoUrl
+        );
 
         return response()->json([
             'message' => 'Suggestion successfully submitted.',
@@ -30,14 +37,24 @@ class FuelPriceSuggestionController extends Controller
         ], 201);
     }
 
-    public function pendingByUser(): JsonResponse
+    public function getByUser(): JsonResponse
     {
         $userId = auth()->id();
 
-        $suggestions = $this->fuelPriceSuggestionService->getPendingSuggestionsForUser($userId);
+        $suggestions = $this->fuelPriceSuggestionService->getSuggestionsForUser($userId);
 
         return response()->json([
             'data' => $suggestions,
+        ]);
+    }
+
+    public function approvedCountByUser(int $userId)
+    {
+        $count = $this->fuelPriceSuggestionService->getApprovedCountForUser($userId);
+
+        return response()->json([
+            'user_id' => $userId,
+            'approved_count' => $count,
         ]);
     }
 
@@ -51,7 +68,15 @@ class FuelPriceSuggestionController extends Controller
             ], 422);
         }
 
-        $this->fuelPriceSuggestionService->updateSuggestion($suggestion, $data);
+        $photoFile = $request->file('photo');
+        $photoUrl = $request->input('photo_url');
+
+        $this->fuelPriceSuggestionService->updateSuggestion(
+            $suggestion,
+            $data,
+            $photoFile,
+            $photoUrl
+        );
 
         return response()->json([
             'message' => 'Suggestion updated successfully.',
@@ -67,19 +92,20 @@ class FuelPriceSuggestionController extends Controller
         ]);
     }
 
-    public function show(int $id): JsonResponse
+    public function show(int $suggestion)
     {
-        $suggestion = $this->fuelPriceSuggestionService->getPendingSuggestionById($id);
+        try {
+            $data = $this->fuelPriceSuggestionService->getPendingSuggestionById($suggestion);
 
-        if (! $suggestion) {
             return response()->json([
-                'error' => 'Pending suggestion not found.',
+                'data' => $data,
+            ]);
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'message' => $e->getMessage(),
             ], 404);
         }
-
-        return response()->json([
-            'data' => $suggestion,
-        ]);
     }
 
     public function approve(int $id): JsonResponse
@@ -112,5 +138,21 @@ class FuelPriceSuggestionController extends Controller
             'message' => 'Suggestion rejected successfully.',
             'data' => $suggestion,
         ]);
+    }
+
+    public function destroy(int $suggestion)
+    {
+        try {
+            $this->fuelPriceSuggestionService->deleteSuggestion($suggestion);
+
+            return response()->json([
+                'message' => 'Suggestion deleted successfully',
+            ]);
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'message' => $e->getMessage(),
+            ], 400);
+        }
     }
 }

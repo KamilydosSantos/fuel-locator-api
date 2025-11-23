@@ -9,7 +9,9 @@ interface FuelPriceSuggestionRepositoryContract
 {
     public function create(array $data): FuelPriceSuggestion;
 
-    public function getPendingByUser(int $userId): Collection;
+    public function getByUser(int $userId): Collection;
+
+    public function getApprovedCountByUser(int $userId): int;
 
     public function updatePendingSuggestion(FuelPriceSuggestion $suggestion, array $data): FuelPriceSuggestion;
 
@@ -18,4 +20,6 @@ interface FuelPriceSuggestionRepositoryContract
     public function findPendingById(int $suggestionId): ?FuelPriceSuggestion;
 
     public function updateStatus(FuelPriceSuggestion $suggestion, int $statusId): FuelPriceSuggestion;
+
+    public function delete(FuelPriceSuggestion $suggestion): bool;
 }
