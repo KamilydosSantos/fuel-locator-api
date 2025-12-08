@@ -22,7 +22,7 @@ class RegisterUserRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => ['required', 'string', 'max:255'],
+            'name' => ['required', 'string', 'min:3', 'max:255', 'regex:/^[A-Za-zÀ-ÖØ-öø-ÿ\s]+$/u'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
             'password' => ['required', 'string', 'min:8', 'regex:/[0-9]/', 'confirmed'],
             'phone' => ['nullable', 'string', 'max:14'],
@@ -34,6 +34,10 @@ class RegisterUserRequest extends FormRequest
     public function messages()
     {
         return [
+            'name.required' => 'O nome é obrigatório.',
+            'name.min' => 'O nome deve ter pelo menos 3 caracteres.',
+            'name.max' => 'O nome deve ter no máximo 255 caracteres.',
+            'name.regex' => 'O nome deve conter apenas letras e espaços.',
             'password.required' => 'A senha é obrigatória.',
             'password.min' => 'A senha deve ter pelo menos 8 caracteres.',
             'password.confirmed' => 'A confirmação da senha não coincide.',

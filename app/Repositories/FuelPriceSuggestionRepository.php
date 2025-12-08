@@ -37,11 +37,34 @@ class FuelPriceSuggestionRepository implements FuelPriceSuggestionRepositoryCont
             ->count();
     }
 
+    public function getOlderPendingSuggestions(int $fuelPriceId, int $approvedSuggestionId, \Carbon\Carbon $approvedAt): Collection
+    {
+        return $this->model
+            ->with(['user', 'fuelPrice.fuel', 'fuelPrice.station'])
+            ->where('fuel_price_id', $fuelPriceId)
+            ->where('status_id', 1)
+            ->where('id', '!=', $approvedSuggestionId)
+            ->where('created_at', '<', $approvedAt)
+            ->get();
+    }
+
     public function updatePendingSuggestion(FuelPriceSuggestion $suggestion, array $data): FuelPriceSuggestion
     {
         $suggestion->update($data);
 
         return $suggestion;
+    }
+
+    public function rejectOlderPendingSuggestions(int $fuelPriceId, int $approvedSuggestionId, \Carbon\Carbon $approvedAt): void
+    {
+        $this->model
+            ->where('fuel_price_id', $fuelPriceId)
+            ->where('status_id', 1)
+            ->where('id', '!=', $approvedSuggestionId)
+            ->where('created_at', '<', $approvedAt)
+            ->update([
+                'status_id' => 3,
+            ]);
     }
 
     public function getAllPending(): Collection

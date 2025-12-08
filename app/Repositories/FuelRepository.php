@@ -17,6 +17,8 @@ class FuelRepository implements FuelRepositoryContract
 
     public function findAll(): Collection
     {
-        return $this->model->all();
+        return $this->model
+            ->orderBy('name')
+            ->get();
     }
 }

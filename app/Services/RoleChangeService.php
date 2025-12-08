@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Exceptions\RoleChangeRequestException;
+use App\Jobs\SendRoleChangeRequestStatusEmail;
 use App\Models\RoleChangeRequest;
 use App\Models\User;
 use App\Repositories\RoleChangeRepository;
@@ -58,7 +59,11 @@ class RoleChangeService
             return null;
         }
 
-        return $this->roleChangeRepository->approve($request);
+        $request = $this->roleChangeRepository->approve($request);
+
+        SendRoleChangeRequestStatusEmail::dispatch($request, 'approved');
+
+        return $request;
     }
 
     public function rejectRequest(int $id): ?RoleChangeRequest
@@ -69,7 +74,11 @@ class RoleChangeService
             return null;
         }
 
-        return $this->roleChangeRepository->reject($request);
+        $request = $this->roleChangeRepository->reject($request);
+
+        SendRoleChangeRequestStatusEmail::dispatch($request, 'rejected');
+
+        return $request;
     }
 
     private function canSubmitRequest(User $user): bool

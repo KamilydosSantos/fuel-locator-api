@@ -26,7 +26,6 @@ class StationRepository implements StationRepositoryContract
             'address.city',
         ])
             ->join('addresses', 'stations.address_id', '=', 'addresses.id')
-            ->whereHas('fuelPrices', fn ($q) => $q->where('fuel_id', $fuelId)->where('is_valid', 1))
             ->select('stations.*')
             ->whereRaw("$haversine <= ?", [$lat, $lng, $lat, $radiusKm])
             ->get();

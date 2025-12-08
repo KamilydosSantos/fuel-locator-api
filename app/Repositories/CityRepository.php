@@ -18,7 +18,7 @@ class CityRepository implements CityRepositoryContract
     public function searchByName(string $q): Collection
     {
         return $this->model->where('name', 'like', "%{$q}%")
-            ->select('id', 'name', 'latitude as lat', 'longitude as lng')
+            ->select('id', 'name', 'state', 'latitude as lat', 'longitude as lng')
             ->limit(5)
             ->get();
     }

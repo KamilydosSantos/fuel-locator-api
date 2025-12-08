@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Jobs\SendFuelPriceSuggestionStatusEmail;
 use App\Models\FuelPriceSuggestion;
 use App\Repositories\FuelPriceRepository;
 use App\Repositories\FuelPriceSuggestionRepository;
@@ -59,9 +60,7 @@ class FuelPriceSuggestionService
 
     public function updateSuggestion(FuelPriceSuggestion $suggestion, array $data, $photoFile = null, $photoUrl = null): FuelPriceSuggestion
     {
-        // Se o usuário escolheu outro combustível
         if (isset($data['fuel_id'])) {
-            // Procura o fuel_price correto para o mesmo posto e o novo combustível
             $fuelPrice = $this->fuelPriceRepository->findByStationAndFuel(
                 $suggestion->fuelPrice->station_id,
                 $data['fuel_id']
@@ -112,7 +111,30 @@ class FuelPriceSuggestionService
 
         $this->fuelPriceSuggestionRepository->updateStatus($suggestion, 2);
 
-        return $suggestion->fresh(['user', 'fuelPrice']);
+        $olderSuggestions = $this->fuelPriceSuggestionRepository->getOlderPendingSuggestions(
+            $suggestion->fuel_price_id,
+            $suggestion->id,
+            $suggestion->created_at
+        );
+
+        $this->fuelPriceSuggestionRepository->rejectOlderPendingSuggestions(
+            $suggestion->fuel_price_id,
+            $suggestion->id,
+            $suggestion->created_at
+        );
+
+        foreach ($olderSuggestions as $oldSuggestion) {
+            SendFuelPriceSuggestionStatusEmail::dispatch(
+                $oldSuggestion,
+                'rejected'
+            );
+        }
+
+        $suggestion = $suggestion->fresh(['user', 'fuelPrice.fuel', 'fuelPrice.station']);
+
+        SendFuelPriceSuggestionStatusEmail::dispatch($suggestion, 'approved');
+
+        return $suggestion;
     }
 
     public function rejectSuggestion(int $id): ?FuelPriceSuggestion
@@ -125,7 +147,11 @@ class FuelPriceSuggestionService
 
         $this->fuelPriceSuggestionRepository->updateStatus($suggestion, 3);
 
-        return $suggestion->fresh(['user', 'fuelPrice']);
+        $suggestion = $suggestion->fresh(['user', 'fuelPrice']);
+
+        SendFuelPriceSuggestionStatusEmail::dispatch($suggestion, 'rejected');
+
+        return $suggestion;
     }
 
     public function deleteSuggestion(int $id): void
